@@ -3,6 +3,7 @@ import Base from "../layouts/Base.astro";
 import Features from "../components/Features.astro";
 import HowItWorks from "../components/HowItWorks.astro";
 import Platforms from "../components/Platforms.astro";
+import Cta from "../components/Cta.astro";
 import { defaultVersion } from "../lib/docs";
 
 const d = (page: string) => `/docs/${defaultVersion}/${page}`;
@@ -104,6 +105,8 @@ const d = (page: string) => `/docs/${defaultVersion}/${page}`;
     <HowItWorks />
 
     <Platforms />
+
+    <Cta />
     <p class="bar credit">
       Films and images: Blender Studio open movies,{" "}
       <a href="https://studio.blender.org/films/" target="_blank" rel="noopener">studio.blender.org</a>, CC BY.

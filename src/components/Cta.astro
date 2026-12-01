@@ -1,0 +1,41 @@
+---
+// Closing call to action: nothing you own leaves at the end of the month.
+import { defaultVersion } from "../lib/docs";
+const d = (page: string) => `/docs/${defaultVersion}/${page}`;
+
+const films = [
+  { title: "Sintel", img: "/thumb-sintel.jpg", leaving: "Leaving in 3 days" },
+  { title: "Big Buck Bunny", img: "/thumb-bunny.jpg", leaving: "Leaving Friday" },
+  { title: "Sprite Fright", img: "/thumb-sprite.jpg", leaving: "Last day to watch" },
+];
+---
+
+<section class="cta" aria-labelledby="cta-title">
+  <div class="bar">
+    <div class="cta-panel">
+      <div class="cta-text">
+        <h2 id="cta-title">Nothing leaves at the end of the month.</h2>
+        <p>
+          The movies and series you own stay on your TV, with covers and profiles, for as long as you
+          keep them.
+        </p>
+        <div class="actions">
+          <a class="button button-primary" href={d("installation")}>Install Yomi</a>
+          <a class="button" href={d("introduction")}>Read the docs</a>
+        </div>
+      </div>
+      <ul class="cta-films" aria-hidden="true">
+        {films.map((f) => (
+          <li>
+            <span class="cta-poster">
+              <img src={f.img} alt="" width="480" height="270" loading="lazy" />
+              <span class="cta-leaving">{f.leaving}</span>
+              <span class="cta-yours">Yours</span>
+            </span>
+            <strong>{f.title}</strong>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
