@@ -79,44 +79,7 @@ a:hover { color: var(--accent-hover); }
 .button-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .button-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
 
-.steps, .install { padding: 56px 0; }
 .section-title { font-size: 28px; letter-spacing: -0.02em; margin: 0 0 28px; }
-.install-grid, .step-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
-.step-list li {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  padding: 24px;
-}
-.step-list h3 { margin: 0 0 8px; font-size: 18px; }
-.step-list p { margin: 0; color: var(--muted); }
-.step-list { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); counter-reset: step; }
-.step-list li { counter-increment: step; }
-.step-list li::before {
-  content: counter(step);
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  margin-bottom: 16px;
-  border-radius: 50%;
-  background: var(--accent-tint);
-  color: var(--accent);
-  font-weight: 700;
-}
-.install-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-.install-grid a {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 18px 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  text-decoration: none;
-  color: var(--text);
-}
-.install-grid a:hover { border-color: var(--accent); color: var(--text); }
-.install-grid span { color: var(--muted); font-size: 14px; }
 
 /* Docs: navigation, page, on this page */
 .docs {

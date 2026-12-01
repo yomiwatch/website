@@ -1,0 +1,159 @@
+---
+// "How it works": three steps on a line, each with a small picture of the step.
+import { defaultVersion } from "../lib/docs";
+const d = (page: string) => `/docs/${defaultVersion}/${page}`;
+---
+
+<section class="how" aria-labelledby="how-title">
+  <div class="bar">
+    <h2 id="how-title" class="section-title">How it works</h2>
+    <p class="how-intro">From a folder of files to watching on the couch, in three steps.</p>
+    <ol class="how-steps">
+      <li>
+        <div class="how-art" aria-hidden="true">
+          <div class="term">
+            <div class="term-bar"><span></span><span></span><span></span></div>
+            <pre><span class="p">$</span> docker compose up -d
+<span class="ok">✔</span> Container yomi  <span class="ok">Started</span>
+<span class="p">$</span> <span class="cursor"></span></pre>
+          </div>
+        </div>
+        <span class="how-num">1</span>
+        <h3>Install the server</h3>
+        <p>On the machine that has your media: a NAS, a home server or a VPS. <a href={d("installation")}>Pick your platform</a>.</p>
+      </li>
+      <li>
+        <div class="how-art" aria-hidden="true">
+          <ul class="tree">
+            <li class="dir">Movies</li>
+            <li><span class="file">Sintel (2010).mkv</span><span class="found">✓</span></li>
+            <li><span class="file">Spring (2019).mkv</span><span class="found">✓</span></li>
+            <li><span class="file">Charge (2022).mkv</span><span class="found">✓</span></li>
+            <li class="status">15 titles found</li>
+          </ul>
+        </div>
+        <span class="how-num">2</span>
+        <h3>Add your folders</h3>
+        <p>Point a library at your movies or series. Yomi finds covers, descriptions and age ratings.</p>
+      </li>
+      <li>
+        <div class="how-art" aria-hidden="true">
+          <div class="tv">
+            <div class="tv-screen">
+              <span class="tv-label">Pair this TV</span>
+              <span class="tv-code">K7P 2QX</span>
+            </div>
+            <div class="tv-stand"></div>
+          </div>
+        </div>
+        <span class="how-num">3</span>
+        <h3>Pair your TV</h3>
+        <p>Open Yomi on the TV and enter the code it shows in the admin screen. Start watching.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<style>
+  .how { padding: 72px 0 56px; }
+  .how .how-intro { margin: -16px 0 32px; color: var(--muted); font-size: 18px; }
+  .how-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    position: relative;
+  }
+  .how-steps > li { position: relative; display: flex; flex-direction: column; }
+  .how-art {
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 28px;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(80% 90% at 50% 0%, var(--accent-tint), transparent 70%),
+      linear-gradient(180deg, #171b22, var(--surface));
+    overflow: hidden;
+  }
+  /* The numbers sit on one line that runs through all three steps. */
+  .how-steps::before {
+    content: "";
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    top: 228px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), rgba(242, 181, 68, 0.15));
+  }
+  .how-num {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 800;
+    box-shadow: 0 0 0 6px var(--bg), 0 0 24px rgba(242, 181, 68, 0.45);
+  }
+  .how h3 { margin: 0 0 6px; font-size: 19px; }
+  .how p { margin: 0; color: var(--muted); }
+
+  /* 1: terminal */
+  .term { width: 86%; border-radius: 10px; background: #07080a; border: 1px solid var(--border); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
+  .term-bar { display: flex; gap: 5px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .term-bar span { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+  .term pre { margin: 0; padding: 12px 14px; font: 13px/1.7 var(--mono); color: var(--text); white-space: pre; }
+  .term .p { color: var(--accent); }
+  .term .ok { color: #4ade80; }
+  .cursor { display: inline-block; width: 8px; height: 15px; vertical-align: -3px; background: var(--text); animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* 2: folder */
+  .tree { list-style: none; margin: 0; padding: 0; width: 80%; font: 13px/1.5 var(--mono); }
+  .tree li { display: flex; justify-content: space-between; padding: 4px 10px; color: var(--soft); }
+  .tree .dir { justify-content: flex-start; color: var(--text); font-weight: 700; }
+  .tree .dir::before { content: "▾ "; color: var(--accent); }
+  .tree .file::before { content: "└ "; color: var(--border); }
+  .tree .found { color: var(--accent); }
+  .tree .status {
+    justify-content: center;
+    margin-top: 8px;
+    border-radius: 999px;
+    background: var(--accent-tint);
+    color: var(--accent);
+    font: 600 12px/1.6 var(--font);
+  }
+
+  /* 3: TV */
+  .tv { display: flex; flex-direction: column; align-items: center; }
+  .tv-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 220px;
+    height: 124px;
+    border-radius: 8px;
+    border: 3px solid #2a2f3a;
+    background: radial-gradient(90% 90% at 50% 30%, #1d2330, #0b0d10);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  }
+  .tv-label { color: var(--muted); font-size: 12px; }
+  .tv-code { color: var(--text); font: 700 26px/1 var(--mono); letter-spacing: 0.12em; }
+  .tv-stand { width: 70px; height: 8px; margin-top: 4px; border-radius: 0 0 6px 6px; background: #2a2f3a; }
+
+  @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+  @media (max-width: 860px) {
+    .how-steps { grid-template-columns: 1fr; gap: 40px; }
+    .how-steps::before { display: none; }
+  }
+</style>

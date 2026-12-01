@@ -1,18 +1,12 @@
 ---
 import Base from "../layouts/Base.astro";
 import Features from "../components/Features.astro";
+import HowItWorks from "../components/HowItWorks.astro";
+import Platforms from "../components/Platforms.astro";
 import { defaultVersion } from "../lib/docs";
 
 const d = (page: string) => `/docs/${defaultVersion}/${page}`;
 
-const installs = [
-  { name: "Unraid", text: "Docker template", page: "unraid" },
-  { name: "Docker Compose", text: "Any Linux server, amd64 or arm64", page: "docker" },
-  { name: "Synology", text: "Container Manager, DSM 7.2+", page: "synology" },
-  { name: "Linux", text: "Binary as a systemd service", page: "linux" },
-  { name: "VPS or seedbox", text: "A server in a data center", page: "vps" },
-  { name: "Raspberry Pi", text: "Pi 4 or 5, 64-bit", page: "raspberry-pi" },
-];
 ---
 
 <Base>
@@ -114,40 +108,8 @@ const installs = [
       </div>
     </section>
 
-    <section class="steps" aria-labelledby="steps-title">
-      <div class="bar">
-        <h2 id="steps-title" class="section-title">How it works</h2>
-        <ol class="step-list">
-          <li>
-            <h3>Install the server</h3>
-            <p>On the machine that has your media: a NAS, a home server or a VPS.</p>
-          </li>
-          <li>
-            <h3>Add your folders</h3>
-            <p>Point a library at your movies or series. Yomi finds covers and descriptions.</p>
-          </li>
-          <li>
-            <h3>Pair your TV</h3>
-            <p>Open the Yomi app on the TV and enter the code it shows. Start watching.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
+    <HowItWorks />
 
-    <section class="install" aria-labelledby="install-title">
-      <div class="bar">
-        <h2 id="install-title" class="section-title">Runs where your media is</h2>
-        <ul class="install-grid">
-          {installs.map((i) => (
-            <li>
-              <a href={d(i.page)}>
-                <strong>{i.name}</strong>
-                <span>{i.text}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+    <Platforms />
   </main>
 </Base>
