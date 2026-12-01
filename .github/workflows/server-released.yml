@@ -16,9 +16,6 @@ permissions:
   contents: write
   actions: write
 
-concurrency:
-  group: server-released
-
 jobs:
   versions:
     runs-on: ubuntu-latest
@@ -40,12 +37,21 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/versions.json
-          git commit -m "versions.json: $TAG"
-          git pull --rebase origin main
-          git push origin HEAD:main
-          echo "pushed=true" >> "$GITHUB_OUTPUT"
-      # A push with GITHUB_TOKEN does not start deploy.yml, so start it here.
-      - name: Deploy
-        if: steps.push.outputs.pushed == 'true'
-        run: gh workflow run deploy.yml --ref main
+          # Runs for several tags can overlap; when the push loses the race,
+          # start again from the new main (the script never goes back to an older release).
+          for _ in 1 2 3 4 5; do
+            git add public/versions.json
+            git commit -m "versions.json: $TAG"
+            if git push origin HEAD:main; then
+              echo "pushed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            git reset --hard -q
+            git fetch -q origin main
+            git reset --hard -q origin/main
+            node scripts/release-to-versions.mjs "$TAG"
+            if git diff --quiet -- public/versions.json; then
+              exit 0
+            fi
+          done
+          exit 1

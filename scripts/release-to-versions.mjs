@@ -17,7 +17,8 @@ function ghRelease(tag) {
 
 const plain = (s) => s
   .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-  .replace(/(\*\*|__|\*|_|`)/g, '')
+  .replace(/(^|\W)(__|_)(?=\S)(.+?)\2(?=\W|$)/g, '$1$3')
+  .replace(/(\*\*|\*|`)/g, '')
   .replace(/\s+/g, ' ')
   .trim();
 
@@ -70,6 +71,12 @@ export function run(tag, { file = FILE, gh = ghRelease } = {}) {
     highlights: parseHighlights(rel.body),
   };
   const v = JSON.parse(readFileSync(file, 'utf8'));
+  const channel = rel.isPrerelease ? 'prerelease' : 'stable';
+  const current = v[channel];
+  if (current && compare(current.version, entry.version) > 0) {
+    console.log(`${channel} is already ${current.version}, newer than ${entry.version}; not changed`);
+    return;
+  }
   if (rel.isPrerelease) {
     v.prerelease = entry;
   } else {

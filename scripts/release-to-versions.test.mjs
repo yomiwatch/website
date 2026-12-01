@@ -70,3 +70,25 @@ test('keeps tv and connect', () => {
   assert.deepEqual(v.tv, base().tv);
   assert.deepEqual(v.connect, base().connect);
 });
+
+test('does not replace a newer release with an older one', () => {
+  const rel = (tag, pre) => ({ tagName: tag, publishedAt: '2027-02-01T00:00:00Z', isPrerelease: pre, url: 'u', body: '' });
+  let t = setup(base(), rel('v0.0.9', false));
+  run('v0.0.9', t);
+  assert.deepEqual(JSON.parse(readFileSync(t.file, 'utf8')), base());
+  t = setup(base(), rel('v0.2.0-beta.3', true));
+  run('v0.2.0-beta.3', t);
+  assert.deepEqual(JSON.parse(readFileSync(t.file, 'utf8')), base());
+  // the same version again is rewritten
+  t = setup(base(), rel('v0.1.0', false));
+  run('v0.1.0', t);
+  assert.deepEqual(JSON.parse(readFileSync(t.file, 'utf8')).stable.highlights, []);
+});
+
+test('keeps underscores inside words', () => {
+  const t = setup(base(), { tagName: 'v0.2.0', publishedAt: '2027-01-10T00:00:00Z', isPrerelease: false, url: 'u',
+    body: '## Highlights\n- Raised `max_open_files` and _emphasis_ and __strong__ in snake_case_name\n' });
+  run('v0.2.0', t);
+  assert.deepEqual(JSON.parse(readFileSync(t.file, 'utf8')).stable.highlights,
+    ['Raised max_open_files and emphasis and strong in snake_case_name']);
+});
