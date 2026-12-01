@@ -1,0 +1,55 @@
+---
+import Base from "../../../layouts/Base.astro";
+import { navigation, pages, renderPage, versions } from "../../../lib/docs";
+
+export function getStaticPaths() {
+  return versions.flatMap((v) => pages(v.name).map((page) => ({ params: { version: v.name, page } })));
+}
+
+const { version, page } = Astro.params as { version: string; page: string };
+const nav = navigation(version);
+const { title, toc, html } = await renderPage(version, page);
+const editUrl = `https://github.com/yomiwatch/docs/edit/${versions.find((v) => v.name === version)!.branch}/${page}.md`;
+---
+
+<Base title={title} wide>
+  <div class="docs">
+    <aside class="docs-nav" aria-label="Documentation">
+      {versions.length > 1 && (
+        <label class="version">
+          Version
+          <select onchange="location.href = this.value">
+            {versions.map((v) => (
+              <option value={`/docs/${v.name}/${page}`} selected={v.name === version}>{v.label}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      {nav.map((group) => (
+        <section>
+          <h2>{group.title}</h2>
+          <ul>
+            {group.links.map((l) => (
+              <li>
+                <a href={`/docs/${version}/${l.page}`} aria-current={l.page === page ? "page" : undefined}>{l.title}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </aside>
+    <main id="main" class="docs-main">
+      <article class="prose">
+        <h1>{title}</h1>
+        <Fragment set:html={html} />
+      </article>
+      <p class="edit"><a href={editUrl}>Edit this page on GitHub</a></p>
+    </main>
+    {toc && (
+      <nav class="docs-toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <Fragment set:html={toc} />
+      </nav>
+    )}
+  </div>
+</Base>

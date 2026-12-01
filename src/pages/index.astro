@@ -1,0 +1,111 @@
+---
+import Base from "../layouts/Base.astro";
+import { defaultVersion } from "../lib/docs";
+
+const d = (page: string) => `/docs/${defaultVersion}/${page}`;
+
+const features = [
+  {
+    title: "Continue where you left off",
+    text: "Covers, descriptions, seasons and episodes from TMDB. Every profile keeps its own progress and gets the next episode suggested.",
+  },
+  {
+    title: "Profiles for the whole household",
+    text: "One server, several households and profiles, each with an age limit that follows the ratings of your country.",
+  },
+  {
+    title: "Plays the file as it is",
+    text: "MKV with H.264 or H.265, in 1080p and 4K. Yomi only converts what the TV cannot play, with your GPU when there is one.",
+  },
+  {
+    title: "Pair with a code",
+    text: "The TV shows a short code, you enter it in the admin screen, done. The server gets its own https address and certificate.",
+  },
+  {
+    title: "Your media stays yours",
+    text: "Video goes straight from your server to your screen. The pairing service never sees or relays it.",
+  },
+  {
+    title: "Also in the browser",
+    text: "Watch in the web version, at home or, when you allow it, from outside with your own address or through Yomi Connect.",
+  },
+];
+
+const installs = [
+  { name: "Unraid", text: "Docker template", page: "unraid" },
+  { name: "Docker Compose", text: "Any Linux server, amd64 or arm64", page: "docker" },
+  { name: "Synology", text: "Container Manager, DSM 7.2+", page: "synology" },
+  { name: "Linux", text: "Binary as a systemd service", page: "linux" },
+  { name: "VPS or seedbox", text: "A server in a data center", page: "vps" },
+  { name: "Raspberry Pi", text: "Pi 4 or 5, 64-bit", page: "raspberry-pi" },
+];
+---
+
+<Base>
+  <main id="main">
+    <section class="hero">
+      <div class="bar">
+        <p class="eyebrow">Your own media server</p>
+        <h1>Your movies and series,<br />on your TV.</h1>
+        <p class="lead">
+          Yomi plays the movies and series on your own disks on your TV and in the browser. A small
+          server at home, a TV app, and nothing in between.
+        </p>
+        <div class="actions">
+          <a class="button button-primary" href={d("installation")}>Install Yomi</a>
+          <a class="button" href={d("introduction")}>Read the docs</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="features" aria-labelledby="features-title">
+      <div class="bar">
+        <h2 id="features-title" class="section-title">What you get</h2>
+        <ul class="feature-grid">
+          {features.map((f) => (
+            <li>
+              <h3>{f.title}</h3>
+              <p>{f.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="steps" aria-labelledby="steps-title">
+      <div class="bar">
+        <h2 id="steps-title" class="section-title">How it works</h2>
+        <ol class="step-list">
+          <li>
+            <h3>Install the server</h3>
+            <p>On the machine that has your media: a NAS, a home server or a VPS.</p>
+          </li>
+          <li>
+            <h3>Add your folders</h3>
+            <p>Point a library at your movies or series. Yomi finds covers and descriptions.</p>
+          </li>
+          <li>
+            <h3>Pair your TV</h3>
+            <p>Open the Yomi app on the TV and enter the code it shows. Start watching.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="install" aria-labelledby="install-title">
+      <div class="bar">
+        <h2 id="install-title" class="section-title">Runs where your media is</h2>
+        <ul class="install-grid">
+          {installs.map((i) => (
+            <li>
+              <a href={d(i.page)}>
+                <strong>{i.name}</strong>
+                <span>{i.text}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </main>
+</Base>

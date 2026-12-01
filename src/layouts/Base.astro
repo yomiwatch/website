@@ -1,0 +1,45 @@
+---
+import "../styles/site.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  wide?: boolean;
+}
+const { title, description = "Yomi plays your own movies and series on your TV, from a server in your home.", wide = false } = Astro.props;
+const fullTitle = title ? `${title} · Yomi` : "Yomi · Your own movies and series on your TV";
+const path = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <meta name="theme-color" content="#0b0d10" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class={wide ? "bar bar-wide" : "bar"}>
+        <a class="brand" href="/" aria-label="Yomi home"><img src="/logo.svg" alt="Yomi" width="90" height="32" /></a>
+        <nav aria-label="Site">
+          <a href="/docs" aria-current={path.startsWith("/docs") ? "page" : undefined}>Docs</a>
+          <a href="https://github.com/yomiwatch">GitHub</a>
+        </nav>
+      </div>
+    </header>
+    <slot />
+    <footer class="site-footer">
+      <div class={wide ? "bar bar-wide" : "bar"}>
+        <span>Yomi</span>
+        <a href="/docs">Documentation</a>
+        <a href="https://github.com/yomiwatch">GitHub</a>
+      </div>
+    </footer>
+  </body>
+</html>

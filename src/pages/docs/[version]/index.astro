@@ -1,0 +1,8 @@
+---
+import { versions } from "../../../lib/docs";
+
+export function getStaticPaths() {
+  return versions.map((v) => ({ params: { version: v.name } }));
+}
+return Astro.redirect(`/docs/${Astro.params.version}/introduction`);
+---

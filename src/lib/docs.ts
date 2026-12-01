@@ -1,0 +1,64 @@
+// Reads the documentation fetched by scripts/fetch-docs.mjs (.docs/<version>/).
+// documentation.md is the navigation; every other .md file is a page.
+import { readdirSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { createMarkdownProcessor } from "@astrojs/markdown-remark";
+import config from "../versions.json";
+
+export type Version = { name: string; branch: string; label: string };
+export type NavLink = { title: string; page: string };
+export type NavGroup = { title: string; links: NavLink[] };
+
+export const versions: Version[] = config.versions;
+export const defaultVersion: string = config.default;
+
+const docsRoot = resolve(process.cwd(), ".docs");
+// Not pages: the navigation and the repository's own readme/license.
+const notPages = new Set(["documentation", "readme", "license"]);
+
+function source(version: string, file: string): string {
+  return readFileSync(resolve(docsRoot, version, file), "utf8").replaceAll("{{version}}", version);
+}
+
+export function pages(version: string): string[] {
+  return readdirSync(resolve(docsRoot, version))
+    .filter((f) => f.endsWith(".md"))
+    .map((f) => f.slice(0, -3))
+    .filter((p) => !notPages.has(p.toLowerCase()));
+}
+
+/** Parses documentation.md: "- ## Group" lines with "    - [Title](/docs/v/page)" below. */
+export function navigation(version: string): NavGroup[] {
+  const groups: NavGroup[] = [];
+  for (const line of source(version, "documentation.md").split("\n")) {
+    const group = line.match(/^- ## (.+)$/);
+    if (group) {
+      groups.push({ title: group[1].trim(), links: [] });
+      continue;
+    }
+    const link = line.match(/^\s+- \[(.+?)\]\(\/docs\/[^/]+\/([\w-]+)\)/);
+    if (link && groups.length) groups.at(-1)!.links.push({ title: link[1], page: link[2] });
+  }
+  return groups;
+}
+
+let processor: Awaited<ReturnType<typeof createMarkdownProcessor>> | undefined;
+
+export async function renderPage(version: string, page: string) {
+  processor ??= await createMarkdownProcessor({
+    shikiConfig: { theme: "github-dark-default" },
+  });
+  const md = source(version, `${page}.md`);
+  const title = md.match(/^# (.+)$/m)?.[1].trim() ?? page;
+  // The h1 goes into the layout; the rest is the page body.
+  const rendered = await processor.render(md.replace(/^# .+\n/m, ""));
+  // Markdown wraps each "<a name>" anchor in an empty paragraph; drop the paragraph.
+  const code = rendered.code.replace(/<p>(<a name="[^"]+"><\/a>)<\/p>/g, "$1");
+  // The list of sections that starts every page becomes the "On this page" column.
+  // It runs up to the first section anchor (it may hold nested lists).
+  const first = code.indexOf("<a name=");
+  const head = first > 0 ? code.slice(0, first).trim() : "";
+  return head.startsWith("<ul>") && head.endsWith("</ul>")
+    ? { title, toc: head, html: code.slice(first) }
+    : { title, toc: "", html: code };
+}
