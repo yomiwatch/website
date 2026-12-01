@@ -55,3 +55,7 @@ jobs:
             fi
           done
           exit 1
+      # A push with GITHUB_TOKEN does not start deploy.yml, so start it here.
+      - name: Deploy
+        if: steps.push.outputs.pushed == 'true'
+        run: gh workflow run deploy.yml --ref main

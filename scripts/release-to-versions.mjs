@@ -77,6 +77,10 @@ export function run(tag, { file = FILE, gh = ghRelease } = {}) {
     console.log(`${channel} is already ${current.version}, newer than ${entry.version}; not changed`);
     return;
   }
+  if (rel.isPrerelease && v.stable && compare(v.stable.version, entry.version) >= 0) {
+    console.log(`stable is already ${v.stable.version}, not older than prerelease ${entry.version}; not changed`);
+    return;
+  }
   if (rel.isPrerelease) {
     v.prerelease = entry;
   } else {

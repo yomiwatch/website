@@ -79,6 +79,10 @@ test('does not replace a newer release with an older one', () => {
   t = setup(base(), rel('v0.2.0-beta.3', true));
   run('v0.2.0-beta.3', t);
   assert.deepEqual(JSON.parse(readFileSync(t.file, 'utf8')), base());
+  // a late prerelease of a version that is already stable
+  t = setup(base(), rel('v0.1.0-rc.9', true));
+  run('v0.1.0-rc.9', t);
+  assert.deepEqual(JSON.parse(readFileSync(t.file, 'utf8')), base());
   // the same version again is rewritten
   t = setup(base(), rel('v0.1.0', false));
   run('v0.1.0', t);
