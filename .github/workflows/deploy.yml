@@ -1,0 +1,52 @@
+# Builds the site and puts it on the VPS, on every push to main, when the docs
+# change (yomiwatch/docs sends a "docs-updated" repository_dispatch), or by hand.
+#
+# Secrets:
+#   DEPLOY_HOST         the VPS (name or IP)
+#   DEPLOY_USER         user that owns /var/www/yomi.watch (deploy/README.md)
+#   DEPLOY_SSH_KEY      private key of that user (ed25519)
+#   DEPLOY_KNOWN_HOSTS  the VPS line(s) of `ssh-keyscan <host>`
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [docs-updated]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - name: Upload
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER: ${{ secrets.DEPLOY_USER }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          release="releases/$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          # New release next to the old ones, then switch the link in one step;
+          # keep the last five releases.
+          rsync -a --delete dist/ "$USER@$HOST:/var/www/yomi.watch/$release/"
+          # shellcheck disable=SC2029 # $release is meant to expand here
+          ssh "$USER@$HOST" "cd /var/www/yomi.watch && ln -sfn $release current.tmp && mv -T current.tmp current && ls -1d releases/* | head -n -5 | xargs -r rm -rf"

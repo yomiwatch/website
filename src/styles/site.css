@@ -215,3 +215,17 @@ a:hover { color: var(--accent-hover); }
 }
 
 .docs-nav, .docs-toc { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+
+/* Screenshot under the hero */
+.showcase { margin-top: -24px; }
+.showcase figure { margin: 0; }
+.showcase img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(242, 181, 68, 0.06);
+}
+.showcase figcaption { margin-top: 12px; color: var(--muted); font-size: 13px; text-align: center; }
+.showcase figcaption a { color: var(--muted); }
