@@ -36,7 +36,8 @@ API level that the TV app and Connect need (`tv`, `connect`). Caddy serves it wi
 On every server release, yomi-server's release workflow sends a `server-released` dispatch with
 the tag. `.github/workflows/server-released.yml` runs `node scripts/release-to-versions.mjs <tag>`
 (it reads the release with `gh`; the highlights are the first 5 bullets under `## Highlights` in
-the release notes), commits `public/versions.json` and pushes to main, which deploys the site. A
+the release notes), commits `public/versions.json`, pushes to main and starts `deploy.yml` with `gh workflow run` (a push
+made with `GITHUB_TOKEN` does not trigger it by itself). Nothing is pushed or deployed when the file did not change. A
 stable release also clears an older prerelease. Run the workflow by hand with a `tag` input to
 redo one. Test the script with `node --test scripts/release-to-versions.test.mjs`.
 

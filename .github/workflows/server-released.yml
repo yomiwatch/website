@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: server-released
@@ -31,6 +32,7 @@ jobs:
           node-version: 24
       - run: node scripts/release-to-versions.mjs "$TAG"
       - name: Commit and push
+        id: push
         run: |
           if git diff --quiet -- public/versions.json; then
             echo "versions.json already up to date"
@@ -42,3 +44,8 @@ jobs:
           git commit -m "versions.json: $TAG"
           git pull --rebase origin main
           git push origin HEAD:main
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+      # A push with GITHUB_TOKEN does not start deploy.yml, so start it here.
+      - name: Deploy
+        if: steps.push.outputs.pushed == 'true'
+        run: gh workflow run deploy.yml --ref main
