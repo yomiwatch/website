@@ -12,24 +12,21 @@ const d = (page: string) => `/docs/${defaultVersion}/${page}`;
 <Base>
   <main id="main">
     <section class="hero">
-      <div class="bar">
-        <p class="eyebrow">For the movies and series you own</p>
-        <h1>Your own<br />streaming service.</h1>
-        <p class="lead">
-          Keep your movies and series on a computer at home. Yomi turns them into a streaming
-          service for your TV, with covers, profiles and Continue watching.
-        </p>
-        <div class="actions">
-          <a class="button button-primary" href={d("installation")}>Install Yomi</a>
-          <a class="button" href={d("introduction")}>Read the docs</a>
+      <div class="bar hero-grid">
+        <div class="hero-text">
+          <p class="eyebrow">For the movies and series you own</p>
+          <h1>Your own streaming service.</h1>
+          <p class="lead">
+            Keep your movies and series on a computer at home. Yomi turns them into a streaming
+            service for your TV, with covers, profiles and Continue watching.
+          </p>
+          <div class="actions">
+            <a class="button button-primary" href={d("installation")}>Install Yomi</a>
+            <a class="button" href={d("introduction")}>Read the docs</a>
+          </div>
         </div>
-      </div>
-    </section>
-
-    <section class="showcase">
-      <div class="bar">
-        <figure>
-          <picture>
+        <div class="hero-art">
+          <picture class="hero-screen">
             <source srcset="/screenshot-home.webp" type="image/webp" />
             <img
               src="/screenshot-home.jpg"
@@ -38,11 +35,7 @@ const d = (page: string) => `/docs/${defaultVersion}/${page}`;
               alt="The Yomi home screen: Sintel at the top, below it a row Continue watching with Big Buck Bunny, Cosmos Laundromat and Sprite Fright."
             />
           </picture>
-          <figcaption>
-            The web version. Films and images: Blender Studio open movies,{" "}
-            <a href="https://studio.blender.org/films/">studio.blender.org</a>, CC BY.
-          </figcaption>
-        </figure>
+        </div>
       </div>
     </section>
 
@@ -111,5 +104,9 @@ const d = (page: string) => `/docs/${defaultVersion}/${page}`;
     <HowItWorks />
 
     <Platforms />
+    <p class="bar credit">
+      Films and images: Blender Studio open movies,{" "}
+      <a href="https://studio.blender.org/films/" target="_blank" rel="noopener">studio.blender.org</a>, CC BY.
+    </p>
   </main>
 </Base>
