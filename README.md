@@ -27,10 +27,11 @@ Make the branch in yomiwatch/docs (for example `1.x`), add it to `src/versions.j
 
 ## versions.json
 
-`public/versions.json` is served at `https://yomi.watch/versions.json` and read by servers (the
-update check), the TV app and Connect. It holds the newest `stable` and `prerelease` server
+`public/versions.json` is served at `https://yomi.watch/versions.json` and read only by servers
+(the update check); the TV app and Connect do not read it, they have their own minimum built in.
+It holds the newest `stable` and `prerelease` server
 release (`version`, `date`, `notes`, `highlights`; either may be `null`) and the minimum server
-API level that the TV app and Connect need (`tv`, `connect`). Caddy serves it with
+API level that the TV app and Connect need (`tv`, `connect`), so a server can warn its owner. Caddy serves it with
 `Cache-Control: public, max-age=3600`.
 
 On every server release, yomi-server's release workflow sends a `server-released` dispatch with
@@ -50,5 +51,7 @@ To warn in advance that the TV app or Connect will need a newer server, edit `tv
 "tv": { "minServerApiLevel": 1, "planned": { "minServerApiLevel": 2, "from": "2028-03-01" } }
 ```
 
-When the date comes, raise `minServerApiLevel` and set `planned` back to `null`. The release
+Announce at least 3 months ahead, and only raise to a level L when the newest server release
+below L is at least 12 months old. When the date comes, ship the raised constant in the TV app or
+Connect, raise `minServerApiLevel` here and set `planned` back to `null`. The release
 script never touches `tv` or `connect`.
