@@ -1,0 +1,12 @@
+{
+  "stable": null,
+  "prerelease": null,
+  "tv": {
+    "minServerApiLevel": 1,
+    "planned": null
+  },
+  "connect": {
+    "minServerApiLevel": 1,
+    "planned": null
+  }
+}
