@@ -7,7 +7,7 @@ interface Props {
   wide?: boolean;
 }
 const { title, description = "Yomi turns the movies and series on a computer at home into your own streaming service, for your TV and your browser.", wide = false } = Astro.props;
-const fullTitle = title ? `${title} · Yomi` : "Yomi · Your own streaming service";
+const fullTitle = title ? `${title} – Yomi` : "Yomi – Your own streaming service";
 const path = Astro.url.pathname;
 ---
 
@@ -29,8 +29,8 @@ const path = Astro.url.pathname;
         <a class="brand" href="/" aria-label="Yomi home"><img src="/logo.svg" alt="Yomi" width="90" height="32" /></a>
         <nav aria-label="Site">
           <a href="/docs" aria-current={path.startsWith("/docs") ? "page" : undefined}>Docs</a>
-          <a href="https://github.com/yomiwatch">GitHub</a>
-          <a href="https://discord.gg/2hqnFdpBCF">Discord</a>
+          <a href="https://github.com/yomiwatch" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://discord.gg/2hqnFdpBCF" target="_blank" rel="noopener">Discord</a>
         </nav>
       </div>
     </header>
@@ -39,8 +39,8 @@ const path = Astro.url.pathname;
       <div class={wide ? "bar bar-wide" : "bar"}>
         <span>Yomi</span>
         <a href="/docs">Documentation</a>
-        <a href="https://github.com/yomiwatch">GitHub</a>
-        <a href="https://discord.gg/2hqnFdpBCF">Discord</a>
+        <a href="https://github.com/yomiwatch" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://discord.gg/2hqnFdpBCF" target="_blank" rel="noopener">Discord</a>
       </div>
     </footer>
   </body>
