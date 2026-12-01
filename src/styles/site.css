@@ -79,18 +79,17 @@ a:hover { color: var(--accent-hover); }
 .button-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .button-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
 
-.features, .steps, .install { padding: 56px 0; }
+.steps, .install { padding: 56px 0; }
 .section-title { font-size: 28px; letter-spacing: -0.02em; margin: 0 0 28px; }
-.feature-grid, .install-grid, .step-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
-.feature-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
-.feature-grid li, .step-list li {
+.install-grid, .step-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.step-list li {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   padding: 24px;
 }
-.feature-grid h3, .step-list h3 { margin: 0 0 8px; font-size: 18px; }
-.feature-grid p, .step-list p { margin: 0; color: var(--muted); }
+.step-list h3 { margin: 0 0 8px; font-size: 18px; }
+.step-list p { margin: 0; color: var(--muted); }
 .step-list { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); counter-reset: step; }
 .step-list li { counter-increment: step; }
 .step-list li::before {

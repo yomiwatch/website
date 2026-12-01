@@ -1,35 +1,9 @@
 ---
 import Base from "../layouts/Base.astro";
+import Features from "../components/Features.astro";
 import { defaultVersion } from "../lib/docs";
 
 const d = (page: string) => `/docs/${defaultVersion}/${page}`;
-
-const features = [
-  {
-    title: "Continue where you left off",
-    text: "Covers, descriptions, seasons and episodes from TMDB. Every profile keeps its own progress and gets the next episode suggested.",
-  },
-  {
-    title: "Profiles for the whole household",
-    text: "One server, several households and profiles, each with an age limit that follows the ratings of your country.",
-  },
-  {
-    title: "Plays the file as it is",
-    text: "MKV with H.264 or H.265, in 1080p and 4K. Yomi only converts what the TV cannot play, with your GPU when there is one.",
-  },
-  {
-    title: "Pair with a code",
-    text: "The TV shows a short code, you enter it in the admin screen, done. The server gets its own https address and certificate.",
-  },
-  {
-    title: "Your media stays yours",
-    text: "Video goes straight from your server to your screen. The pairing service never sees or relays it.",
-  },
-  {
-    title: "Also in the browser",
-    text: "Watch in the web version, at home or, when you allow it, from outside with your own address or through Yomi Connect.",
-  },
-];
 
 const installs = [
   { name: "Unraid", text: "Docker template", page: "unraid" },
@@ -78,19 +52,7 @@ const installs = [
       </div>
     </section>
 
-    <section class="features" aria-labelledby="features-title">
-      <div class="bar">
-        <h2 id="features-title" class="section-title">What you get</h2>
-        <ul class="feature-grid">
-          {features.map((f) => (
-            <li>
-              <h3>{f.title}</h3>
-              <p>{f.text}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+    <Features />
 
     <section class="gallery" aria-labelledby="gallery-title">
       <div class="bar">

@@ -1,0 +1,251 @@
+---
+// "What you get": a bento grid, each tile with a small picture of what it is about.
+const watching = [
+  { title: "Sintel", img: "/thumb-sintel.jpg", progress: 62, left: "34 min left" },
+  { title: "Big Buck Bunny", img: "/thumb-bunny.jpg", progress: 25, left: "7 min left" },
+  { title: "Sprite Fright", img: "/thumb-sprite.jpg", progress: 80, left: "4 min left" },
+];
+const profiles = [
+  { name: "Anna", color: "#f2b544" },
+  { name: "Sam", color: "#8fb3f0" },
+  { name: "Noor", color: "#7cc8b8", age: "12" },
+  { name: "Lucas", color: "#f29b7e" },
+];
+const code = ["K", "7", "P", "2", "Q", "X"];
+---
+
+<section class="features" aria-labelledby="features-title">
+  <div class="bar">
+    <h2 id="features-title" class="section-title">What you get</h2>
+    <div class="bento">
+      <article class="tile tile-wide tile-continue">
+        <div class="tile-art" aria-hidden="true">
+          <ul class="cw">
+            {watching.map((w) => (
+              <li>
+                <img src={w.img} alt="" width="480" height="270" loading="lazy" />
+                <span class="cw-bar"><span style={`width:${w.progress}%`}></span></span>
+                <strong>{w.title}</strong>
+                <span>{w.left}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <h3>Continue where you left off</h3>
+        <p>Every profile keeps its own progress. Yomi suggests the next episode and finds covers and descriptions for you.</p>
+      </article>
+
+      <article class="tile tile-profiles">
+        <div class="tile-art" aria-hidden="true">
+          <ul class="avatars">
+            {profiles.map((p) => (
+              <li style={`--c:${p.color}`}>
+                {p.name[0]}
+                {p.age && <span class="age">{p.age}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <h3>A profile for everyone</h3>
+        <p>Households and profiles, with an age limit per profile that follows the ratings in your country.</p>
+      </article>
+
+      <article class="tile tile-pair">
+        <div class="tile-art" aria-hidden="true">
+          <div class="code">
+            {code.map((c) => <span>{c}</span>)}
+          </div>
+        </div>
+        <h3>Pair with a code</h3>
+        <p>The TV shows a code, you type it in. No IP addresses, no certificates to set up.</p>
+      </article>
+
+      <article class="tile tile-codecs">
+        <div class="tile-art" aria-hidden="true">
+          <ul class="chips">
+            <li>MKV</li>
+            <li>H.264</li>
+            <li>H.265</li>
+            <li class="hot">4K</li>
+            <li>HDR</li>
+          </ul>
+        </div>
+        <h3>Plays the file as it is</h3>
+        <p>Yomi only converts what your TV cannot play, and uses your GPU when there is one.</p>
+      </article>
+
+      <article class="tile tile-private">
+        <div class="tile-art" aria-hidden="true">
+          <div class="flow">
+            <span class="node">
+              <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="7" rx="2" /><rect x="4" y="14" width="16" height="7" rx="2" /><circle cx="8" cy="6.5" r="1" /><circle cx="8" cy="17.5" r="1" /></svg>
+              Your server
+            </span>
+            <span class="line"></span>
+            <span class="node">
+              <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2" /><path d="M8 21h8" /></svg>
+              Your TV
+            </span>
+          </div>
+        </div>
+        <h3>Your media stays yours</h3>
+        <p>Video goes straight from your server to your screen. Nothing in between sees it.</p>
+      </article>
+
+      <article class="tile tile-full tile-browser">
+        <div class="tile-text">
+          <h3>Also in the browser</h3>
+          <p>Watch on a laptop with the web version, at home or, when you allow it, from anywhere.</p>
+        </div>
+        <div class="window" aria-hidden="true">
+          <div class="window-bar"><span></span><span></span><span></span></div>
+          <img src="/feature-browser.jpg" alt="" width="1200" height="525" loading="lazy" />
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .features { padding: 56px 0; }
+  .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .tile {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, #171b22, var(--surface));
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    padding: 24px;
+  }
+  .tile-wide { grid-column: span 2; }
+  .tile-full { grid-column: 1 / -1; }
+  .tile h3 { margin: 0 0 6px; font-size: 19px; letter-spacing: -0.01em; }
+  .tile p { margin: 0; color: var(--muted); }
+  .tile-art { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 140px; margin-bottom: 20px; }
+
+  /* Continue watching */
+  .cw { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; }
+  .cw li { display: flex; flex-direction: column; font-size: 13px; color: var(--muted); }
+  .cw img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px 8px 0 0; display: block; }
+  .cw-bar { height: 4px; background: rgba(255, 255, 255, 0.18); border-radius: 0 0 4px 4px; margin-bottom: 8px; }
+  .cw-bar span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+  .cw strong { color: var(--text); font-size: 14px; }
+
+  /* Profiles */
+  .avatars { list-style: none; margin: 0; padding: 0; display: flex; gap: 12px; }
+  .avatars li {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--c);
+    color: var(--bg);
+    font-weight: 800;
+    font-size: 22px;
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--c) 30%, transparent);
+  }
+  .avatars li:nth-child(even) { transform: translateY(14px); }
+  .age {
+    position: absolute;
+    right: -6px;
+    bottom: -4px;
+    min-width: 24px;
+    padding: 2px 5px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 2px solid var(--c);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  /* Pairing code */
+  .code { display: flex; gap: 8px; }
+  .code span {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 52px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font: 700 24px/1 var(--mono);
+    color: var(--text);
+  }
+  .code span:nth-child(3) { margin-right: 10px; }
+  .code span:last-child { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+
+  /* Codecs */
+  .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 260px; }
+  .chips li {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font: 600 14px/1.4 var(--mono);
+    color: var(--soft);
+  }
+  .chips li.hot { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+  /* Private: server -> TV */
+  .flow { display: flex; align-items: center; gap: 10px; width: 100%; }
+  .node { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .node svg {
+    width: 52px;
+    height: 52px;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.6;
+  }
+  .node svg circle { fill: var(--accent); stroke: none; }
+  .line {
+    flex: 1;
+    height: 2px;
+    margin-bottom: 26px;
+    background: linear-gradient(90deg, var(--accent) 50%, transparent 0) 0 0 / 12px 2px repeat-x;
+    animation: flow 1s linear infinite;
+  }
+  @keyframes flow { to { background-position: 12px 0; } }
+  @media (prefers-reduced-motion: reduce) { .line { animation: none; } }
+
+  /* Browser */
+  .tile-browser { flex-direction: row; align-items: center; gap: 24px; padding-right: 0; padding-bottom: 0; }
+  .tile-text { flex: 0 0 38%; padding-bottom: 24px; }
+  .window {
+    flex: 1;
+    align-self: flex-end;
+    border: 1px solid var(--border);
+    border-bottom: 0;
+    border-right: 0;
+    border-radius: 12px 0 0 0;
+    overflow: hidden;
+    background: #0d0f13;
+    margin-top: 12px;
+    box-shadow: -10px -10px 40px rgba(0, 0, 0, 0.4);
+  }
+  .window-bar { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .window-bar span { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+  .window img { display: block; width: 100%; height: auto; }
+
+  @media (max-width: 900px) {
+    .bento { grid-template-columns: 1fr 1fr; }
+    .tile-wide { grid-column: span 2; }
+  }
+  @media (max-width: 620px) {
+    .bento { grid-template-columns: 1fr; }
+    .tile-wide, .tile-full { grid-column: auto; }
+    .tile-browser { flex-direction: column; align-items: stretch; padding-right: 24px; }
+    .window { border-right: 1px solid var(--border); border-radius: 12px 12px 0 0; }
+    .cw li:nth-child(3) { display: none; }
+    .cw { grid-template-columns: 1fr 1fr; }
+  }
+</style>
