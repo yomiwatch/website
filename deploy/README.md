@@ -1,8 +1,9 @@
 # Deploying yomi.watch
 
 The site is static: Caddy serves `/var/www/yomi.watch/current`, a link to the newest release.
-A deploy is started by hand (*Actions → deploy → Run workflow*), and by `server-released.yml`
-after a yomi-server release changed `public/versions.json`. A push to `main` alone does not
+A deploy is started by hand (*Actions → deploy → Run workflow*), by `server-released.yml`
+after a yomi-server release changed `public/versions.json`, and by a push to yomiwatch/docs on a
+branch listed in `src/versions.json` (a `docs-updated` dispatch). A push to `main` alone does not
 deploy.
 
 The workflow (`.github/workflows/deploy.yml`) builds the site, packs `dist/` into a

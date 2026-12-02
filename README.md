@@ -22,7 +22,10 @@ npm run check                     # type check
 
 ## Deploying
 
-By hand: *Actions → deploy → Run workflow*. A push to `main` alone does not deploy. The VPS
+By hand: *Actions → deploy → Run workflow*. It also runs by itself after a yomi-server release
+(see [versions.json](#versionsjson)) and after a push to yomiwatch/docs on a branch listed in
+`src/versions.json` (its `rebuild-website.yml` sends a `docs-updated` dispatch; pushes to other
+docs branches are skipped). A push to `main` of this repository alone does not deploy. The VPS
 setup, the signed releases and rollback are in [deploy/README.md](deploy/README.md).
 
 ## A new docs version

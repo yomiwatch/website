@@ -1,7 +1,10 @@
 # Builds the site, signs the archive and installs it on the VPS. Started by
-# hand (Actions -> deploy -> Run workflow) and by server-released.yml after it
-# wrote a new yomi-server release into versions.json. A push to main alone
-# does not deploy.
+# hand (Actions -> deploy -> Run workflow), by server-released.yml after it
+# wrote a new yomi-server release into versions.json, and by yomiwatch/docs
+# (repository_dispatch "docs-updated" with {ref}, from its
+# rebuild-website.yml) after a push to a docs branch the site shows (a branch
+# in src/versions.json; other branches and tags are skipped). A push to main
+# alone does not deploy.
 #
 # The VPS side is deploy/activate.sh (yomi-web-activate, installed by
 # deploy/setup-vps.sh): it checks the checksum and the signature (namespace
@@ -21,6 +24,8 @@ name: deploy
 
 on:
   workflow_dispatch:
+  repository_dispatch:
+    types: [docs-updated]
 
 permissions:
   contents: read
@@ -30,7 +35,38 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # A docs push only deploys when its branch is one the site builds.
+  docs-filter:
+    runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.check.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: src/versions.json
+          sparse-checkout-cone-mode: false
+      - name: Check the docs branch
+        id: check
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.event.client_payload.ref }}
+        run: |
+          if [ "$EVENT" != repository_dispatch ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if jq -e --arg ref "$REF" 'any(.versions[]; .branch == $ref)' src/versions.json > /dev/null; then
+            echo "docs branch $REF is on the site: deploying"
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "docs ref '$REF' is not a branch in src/versions.json: nothing to deploy"
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: docs-filter
+    if: ${{ needs.docs-filter.outputs.deploy == 'true' }}
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.pack.outputs.version }}
