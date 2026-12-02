@@ -1,6 +1,13 @@
 {
   "stable": null,
-  "prerelease": null,
+  "prerelease": {
+    "version": "0.1.0-rc.2",
+    "date": "2026-12-02",
+    "notes": "https://github.com/yomiwatch/yomi-server/releases/tag/v0.1.0-rc.2",
+    "highlights": [
+      "First public test release of Yomi Server"
+    ]
+  },
   "tv": {
     "minServerApiLevel": 1,
     "planned": null
