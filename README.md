@@ -30,8 +30,15 @@ setup, the signed releases and rollback are in [deploy/README.md](deploy/README.
 
 ## A new docs version
 
-Make the branch in yomiwatch/docs (for example `1.x`), add it to `src/versions.json` and set
-`default` to it when it is the current release.
+The site shows the versions in `src/versions.json` (now only `0.x`, the default; the docs'
+`main` branch, the next release, is not shown). For a new version, make the branch in
+yomiwatch/docs (for example `1.x`), add it to `src/versions.json` and set `default` to it when it
+is the current release. With more than one version the docs get a version menu.
+
+Links from outside use no version: `https://yomi.watch/docs/<page>` (servers, READMEs). The site
+sends them to the same page of the default version, keeping the `#anchor`, so they keep working
+when the default changes. A version that is taken out of the list goes in `retiredVersions` in
+`src/lib/docs.ts` (now `main`, the only version before `0.x`); its links go to the default too.
 
 ## versions.json
 

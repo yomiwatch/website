@@ -13,12 +13,11 @@
 	root * @SITE_DIR@/current
 	encode zstd gzip
 
-	# Docs without a page go to the introduction of the default version.
-	redir /docs /docs/main/introduction
-	redir /docs/ /docs/main/introduction
-	redir /docs/main /docs/main/introduction
+	# The site has no trailing slashes; /docs and its redirects to the default
+	# version (also /docs/<page> without a version) are pages of the site.
+	redir /docs/ /docs
 
-	# Astro builds /docs/main/linux as docs/main/linux.html.
+	# Astro builds /docs/0.x/linux as docs/0.x/linux.html.
 	try_files {path} {path}.html {path}/index.html
 
 	header {

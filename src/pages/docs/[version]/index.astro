@@ -1,8 +1,22 @@
 ---
-import { versions } from "../../../lib/docs";
+// /docs/<version> goes to that version's introduction. The same route also serves the
+// links without a version, /docs/<page>, and sends them to the default version: links in
+// servers and READMEs use that form, so they keep working when the default version changes.
+import Redirect from "../../../components/Redirect.astro";
+import { defaultVersion, pages, retiredVersions, versions } from "../../../lib/docs";
 
 export function getStaticPaths() {
-  return versions.map((v) => ({ params: { version: v.name } }));
+  const names = [...versions.map((v) => v.name), ...retiredVersions];
+  const clash = pages(defaultVersion).find((p) => names.includes(p));
+  if (clash) throw new Error(`docs page "${clash}" has the name of a version`);
+  return [
+    ...versions.map((v) => ({ params: { version: v.name }, props: { to: `/docs/${v.name}/introduction` } })),
+    ...retiredVersions.map((name) => ({ params: { version: name }, props: { to: `/docs/${defaultVersion}/introduction` } })),
+    ...pages(defaultVersion).map((page) => ({ params: { version: page }, props: { to: `/docs/${defaultVersion}/${page}` } })),
+  ];
 }
-return Astro.redirect(`/docs/${Astro.params.version}/introduction`);
+
+const { to } = Astro.props as { to: string };
 ---
+
+<Redirect to={to} />

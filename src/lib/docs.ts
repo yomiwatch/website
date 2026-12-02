@@ -11,6 +11,9 @@ export type NavGroup = { title: string; links: NavLink[] };
 
 export const versions: Version[] = config.versions;
 export const defaultVersion: string = config.default;
+// Versions that were on the site once and are not listed any more: their links go to the
+// default version (main was the only version before 0.x).
+export const retiredVersions: string[] = ["main"].filter((n) => !versions.some((v) => v.name === n));
 
 const docsRoot = resolve(process.cwd(), ".docs");
 // Not pages: the navigation and the repository's own readme/license.

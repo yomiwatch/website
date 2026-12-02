@@ -1,4 +1,4 @@
 {
-  "default": "main",
-  "versions": [{ "name": "main", "branch": "main", "label": "Main" }]
+  "default": "0.x",
+  "versions": [{ "name": "0.x", "branch": "0.x", "label": "0.x" }]
 }

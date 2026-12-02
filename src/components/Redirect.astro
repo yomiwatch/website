@@ -1,0 +1,23 @@
+---
+// A static redirect that keeps the #fragment (a meta refresh drops it), for docs links
+// without a version and for versions no longer listed.
+interface Props {
+  to: string;
+}
+const { to } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Yomi documentation</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(to, Astro.site).href} />
+    <script is:inline define:vars={{ to }}>location.replace(to + location.hash);</script>
+    <meta http-equiv="refresh" content={`0;url=${to}`} />
+  </head>
+  <body>
+    <a href={to}>{to}</a>
+  </body>
+</html>

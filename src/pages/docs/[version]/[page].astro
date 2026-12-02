@@ -1,17 +1,27 @@
 ---
+import Redirect from "../../../components/Redirect.astro";
 import Base from "../../../layouts/Base.astro";
-import { navigation, pages, renderPage, versions } from "../../../lib/docs";
+import { defaultVersion, navigation, pages, renderPage, retiredVersions, versions } from "../../../lib/docs";
 
 export function getStaticPaths() {
-  return versions.flatMap((v) => pages(v.name).map((page) => ({ params: { version: v.name, page } })));
+  return [
+    ...versions.flatMap((v) => pages(v.name).map((page) => ({ params: { version: v.name, page }, props: {} }))),
+    // Pages of a retired version go to the same page of the default version.
+    ...retiredVersions.flatMap((name) =>
+      pages(defaultVersion).map((page) => ({ params: { version: name, page }, props: { to: `/docs/${defaultVersion}/${page}` } })),
+    ),
+  ];
 }
 
 const { version, page } = Astro.params as { version: string; page: string };
-const nav = navigation(version);
-const { title, toc, html } = await renderPage(version, page);
-const editUrl = `https://github.com/yomiwatch/docs/edit/${versions.find((v) => v.name === version)!.branch}/${page}.md`;
+const { to } = Astro.props as { to?: string };
+const listed = !to;
+const nav = listed ? navigation(version) : [];
+const { title, toc, html } = listed ? await renderPage(version, page) : { title: "", toc: "", html: "" };
+const editUrl = listed ? `https://github.com/yomiwatch/docs/edit/${versions.find((v) => v.name === version)!.branch}/${page}.md` : "";
 ---
 
+{to ? <Redirect to={to} /> : (
 <Base title={title} wide>
   <div class="docs">
     <aside class="docs-nav" aria-label="Documentation">
@@ -53,3 +63,4 @@ const editUrl = `https://github.com/yomiwatch/docs/edit/${versions.find((v) => v
     )}
   </div>
 </Base>
+)}
