@@ -14,7 +14,7 @@
   --on-accent: #0b0d10;
   --radius-card: 16px;
   --radius: 10px;
-  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, Menlo, Consolas, monospace;
   color-scheme: dark;
 }
@@ -263,4 +263,30 @@ a:hover { color: var(--accent-hover); }
 
 @media (max-width: 900px) {
   .cta-panel { grid-template-columns: 1fr; padding: 32px 24px; gap: 40px; }
+}
+
+/* Docs search in the header: Pagefind's Component UI in the site's colours */
+:root {
+  --pf-text: var(--text);
+  --pf-text-secondary: var(--soft);
+  --pf-text-muted: var(--muted);
+  --pf-background: var(--nav);
+  --pf-border: var(--border);
+  --pf-border-focus: var(--accent);
+  --pf-skeleton: var(--surface);
+  --pf-skeleton-shine: var(--line);
+  --pf-hover: var(--surface);
+  --pf-mark: var(--accent);
+  --pf-outline-focus: var(--accent);
+  --pf-modal-backdrop: rgba(0, 0, 0, 0.6);
+  --pf-font: var(--font);
+}
+.search { display: flex; align-items: center; flex: 0 1 280px; margin-left: 16px; }
+/* On a phone only the magnifier: the text does not fit next to the links. Pagefind's own
+   selectors are very specific (see its CSS), hence !important. */
+@media (max-width: 620px) {
+  .search { flex: none; margin-left: auto; }
+  .site-header .bar:has(.search), .site-header .bar:has(.search) nav { gap: 16px; }
+  .site-header .bar:has(.search) nav { margin-left: 0; }
+  .search .pf-trigger-text, .search .pf-trigger-shortcut { display: none !important; }
 }

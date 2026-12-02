@@ -1,14 +1,23 @@
 ---
+import { getImage } from "astro:assets";
 import "../styles/site.css";
+import home from "../assets/screenshot-home.webp";
 
 interface Props {
   title?: string;
   description?: string;
   wide?: boolean;
+  /** Not for search engines (the 404 page). */
+  noindex?: boolean;
 }
-const { title, description = "Yomi turns the movies and series on a computer at home into your own streaming service, for your TV and your browser.", wide = false } = Astro.props;
+const { title, description = "Yomi turns the movies and series on a computer at home into your own streaming service, for your TV and your browser.", wide = false, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} – Yomi` : "Yomi – Your own streaming service";
-const path = Astro.url.pathname;
+const path = Astro.url.pathname.replace(/(\/index)?\.html$/, "") || "/";
+const canonical = new URL(path, Astro.site).href;
+
+// The preview picture in Discord, Slack and the like: the home screen, as a JPEG.
+const ogImage = await getImage({ src: home, width: 1200, format: "jpg" });
+const ogImageUrl = new URL(ogImage.src, Astro.site).href;
 ---
 
 <!doctype html>
@@ -18,15 +27,28 @@ const path = Astro.url.pathname;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <meta name="theme-color" content="#0b0d10" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Yomi" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content={String(ogImage.attributes.width)} />
+    <meta property="og:image:height" content={String(ogImage.attributes.height)} />
+    <meta property="og:image:alt" content="The Yomi home screen." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class={wide ? "bar bar-wide" : "bar"}>
         <a class="brand" href="/" aria-label="Yomi home"><img src="/logo.svg" alt="Yomi" width="90" height="32" /></a>
+        <slot name="header" />
         <nav aria-label="Site">
           <a href="/docs" aria-current={path.startsWith("/docs") ? "page" : undefined}>Docs</a>
           <a href="https://github.com/yomiwatch" target="_blank" rel="noopener">GitHub</a>

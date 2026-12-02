@@ -24,7 +24,7 @@
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
-		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
 		-Server
 	}
 	# Files in _astro/ have a content hash in their name.
@@ -34,10 +34,17 @@
 	header /versions.json Cache-Control "public, max-age=3600"
 
 	# No access log: visitors' addresses are not kept.
-	file_server
+	# The build writes .zst, .br and .gz next to every text file
+	# (scripts/compress.mjs); Caddy sends those as they are. `encode` above
+	# covers what has none.
+	file_server {
+		precompressed br zstd gzip
+	}
 
 	handle_errors 404 {
 		rewrite * /404.html
-		file_server
+		file_server {
+			precompressed br zstd gzip
+		}
 	}
 }

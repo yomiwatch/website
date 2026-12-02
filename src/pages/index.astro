@@ -4,9 +4,25 @@ import Features from "../components/Features.astro";
 import HowItWorks from "../components/HowItWorks.astro";
 import Platforms from "../components/Platforms.astro";
 import Cta from "../components/Cta.astro";
+import { Picture } from "astro:assets";
+import type { ImageOutputFormat } from "astro";
 import { defaultVersion } from "../lib/docs";
+import home from "../assets/screenshot-home.webp";
+import profiles from "../assets/screenshot-profiles.jpg";
+import player from "../assets/screenshot-player.jpg";
+import movies from "../assets/screenshot-movies.jpg";
+import households from "../assets/screenshot-households.jpg";
 
 const d = (page: string) => `/docs/${defaultVersion}/${page}`;
+
+// Astro makes AVIF and WebP in these widths (and a JPEG for old browsers), with hashed names
+// that Caddy caches for a year. The hero is 860px wide on a large screen, a gallery image half
+// of the 1032px column.
+const formats: ImageOutputFormat[] = ["avif", "webp"];
+const heroWidths = [640, 960, 1280, 1720];
+const heroSizes = "(max-width: 900px) calc(100vw - 48px), 860px";
+const galleryWidths = [480, 768, 1008, 1440];
+const gallerySizes = "(max-width: 700px) calc(100vw - 48px), 504px";
 
 ---
 
@@ -27,15 +43,17 @@ const d = (page: string) => `/docs/${defaultVersion}/${page}`;
           </div>
         </div>
         <div class="hero-art">
-          <picture class="hero-screen">
-            <source srcset="/screenshot-home.webp" type="image/webp" />
-            <img
-              src="/screenshot-home.jpg"
-              width="1600"
-              height="1000"
-              alt="The Yomi home screen: Sintel at the top, below it a row Continue watching with Big Buck Bunny, Cosmos Laundromat and Sprite Fright."
-            />
-          </picture>
+          <Picture
+            src={home}
+            formats={formats}
+            fallbackFormat="jpg"
+            widths={heroWidths}
+            sizes={heroSizes}
+            loading="eager"
+            fetchpriority="high"
+            pictureAttributes={{ class: "hero-screen" }}
+            alt="The Yomi home screen: Sintel at the top, below it a row Continue watching with Big Buck Bunny, Cosmos Laundromat and Sprite Fright."
+          />
         </div>
       </div>
     </section>
@@ -47,55 +65,47 @@ const d = (page: string) => `/docs/${defaultVersion}/${page}`;
         <h2 id="gallery-title" class="section-title">A look inside</h2>
         <div class="gallery-grid">
           <figure>
-            <picture>
-              <source srcset="/screenshot-profiles.webp" type="image/webp" />
-              <img
-                src="/screenshot-profiles.jpg"
-                width="1600"
-                height="1000"
-                loading="lazy"
-                alt="Who's watching? Four profiles, Anna, Sam, Noor and Lucas, each with their own colour."
-              />
-            </picture>
+            <Picture
+              src={profiles}
+              formats={formats}
+              fallbackFormat="jpg"
+              widths={galleryWidths}
+              sizes={gallerySizes}
+              alt="Who's watching? Four profiles, Anna, Sam, Noor and Lucas, each with their own colour."
+            />
             <figcaption><strong>Who's watching?</strong> Everyone picks their own profile, with their own progress and favourites.</figcaption>
           </figure>
           <figure>
-            <picture>
-              <source srcset="/screenshot-player.webp" type="image/webp" />
-              <img
-                src="/screenshot-player.jpg"
-                width="1600"
-                height="1000"
-                loading="lazy"
-                alt="The player showing a close-up of Sintel, with the progress bar and the playback controls."
-              />
-            </picture>
+            <Picture
+              src={player}
+              formats={formats}
+              fallbackFormat="jpg"
+              widths={galleryWidths}
+              sizes={gallerySizes}
+              alt="The player showing a close-up of Sintel, with the progress bar and the playback controls."
+            />
             <figcaption><strong>The player.</strong> Picks up where you stopped, with subtitles and full screen.</figcaption>
           </figure>
           <figure>
-            <picture>
-              <source srcset="/screenshot-movies.webp" type="image/webp" />
-              <img
-                src="/screenshot-movies.jpg"
-                width="1600"
-                height="1000"
-                loading="lazy"
-                alt="The Movies page: a grid of posters, among them Wing It!, Tears of Steel, Sprite Fright, Spring and Sintel."
-              />
-            </picture>
+            <Picture
+              src={movies}
+              formats={formats}
+              fallbackFormat="jpg"
+              widths={galleryWidths}
+              sizes={gallerySizes}
+              alt="The Movies page: a grid of posters, among them Wing It!, Tears of Steel, Sprite Fright, Spring and Sintel."
+            />
             <figcaption><strong>Your collection.</strong> All your movies and series, sorted and filtered the way you like.</figcaption>
           </figure>
           <figure>
-            <picture>
-              <source srcset="/screenshot-households.webp" type="image/webp" />
-              <img
-                src="/screenshot-households.jpg"
-                width="1600"
-                height="1000"
-                loading="lazy"
-                alt="The admin screen, page Profiles: the household Home with Anna, Sam, Noor (up to 12) and Lucas (up to U), and the household Grandparents."
-              />
-            </picture>
+            <Picture
+              src={households}
+              formats={formats}
+              fallbackFormat="jpg"
+              widths={galleryWidths}
+              sizes={gallerySizes}
+              alt="The admin screen, page Profiles: the household Home with Anna, Sam, Noor (up to 12) and Lucas (up to U), and the household Grandparents."
+            />
             <figcaption><strong>Households and profiles.</strong> Manage who watches what from the admin screen, with an age limit per profile.</figcaption>
           </figure>
         </div>

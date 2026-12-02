@@ -1,9 +1,17 @@
 ---
 // "What you get": a bento grid, each tile with a small picture of what it is about.
+import { Picture } from "astro:assets";
+import type { ImageOutputFormat } from "astro";
+import sintel from "../assets/thumb-sintel.jpg";
+import bunny from "../assets/thumb-bunny.jpg";
+import sprite from "../assets/thumb-sprite.jpg";
+import browser from "../assets/feature-browser.jpg";
+
+const formats: ImageOutputFormat[] = ["avif", "webp"];
 const watching = [
-  { title: "Sintel", img: "/thumb-sintel.jpg", progress: 62, left: "34 min left" },
-  { title: "Big Buck Bunny", img: "/thumb-bunny.jpg", progress: 25, left: "7 min left" },
-  { title: "Sprite Fright", img: "/thumb-sprite.jpg", progress: 80, left: "4 min left" },
+  { title: "Sintel", img: sintel, progress: 62, left: "34 min left" },
+  { title: "Big Buck Bunny", img: bunny, progress: 25, left: "7 min left" },
+  { title: "Sprite Fright", img: sprite, progress: 80, left: "4 min left" },
 ];
 const profiles = [
   { name: "Anna", color: "#f2b544" },
@@ -23,7 +31,7 @@ const code = ["K", "7", "P", "2", "Q", "X"];
           <ul class="cw">
             {watching.map((w) => (
               <li>
-                <img src={w.img} alt="" width="480" height="270" loading="lazy" />
+                <Picture src={w.img} formats={formats} fallbackFormat="jpg" alt="" />
                 <span class="cw-bar"><span style={`width:${w.progress}%`}></span></span>
                 <strong>{w.title}</strong>
                 <span>{w.left}</span>
@@ -99,7 +107,7 @@ const code = ["K", "7", "P", "2", "Q", "X"];
         </div>
         <div class="window" aria-hidden="true">
           <div class="window-bar"><span></span><span></span><span></span></div>
-          <img src="/feature-browser.jpg" alt="" width="1200" height="525" loading="lazy" />
+          <Picture src={browser} formats={formats} fallbackFormat="jpg" widths={[640, 960, 1200]} sizes="(max-width: 620px) calc(100vw - 50px), 640px" alt="" />
         </div>
       </article>
     </div>
@@ -128,7 +136,7 @@ const code = ["K", "7", "P", "2", "Q", "X"];
   /* Continue watching */
   .cw { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; }
   .cw li { display: flex; flex-direction: column; font-size: 13px; color: var(--muted); }
-  .cw img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px 8px 0 0; display: block; }
+  .cw :global(img) { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px 8px 0 0; display: block; }
   .cw-bar { height: 4px; background: rgba(255, 255, 255, 0.18); border-radius: 0 0 4px 4px; margin-bottom: 8px; }
   .cw-bar span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
   .cw strong { color: var(--text); font-size: 14px; }
@@ -234,7 +242,7 @@ const code = ["K", "7", "P", "2", "Q", "X"];
   }
   .window-bar { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
   .window-bar span { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
-  .window img { display: block; width: 100%; height: auto; }
+  .window :global(img) { display: block; width: 100%; height: auto; }
 
   @media (max-width: 900px) {
     .bento { grid-template-columns: 1fr 1fr; }

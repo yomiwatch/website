@@ -1,12 +1,16 @@
 ---
 // Closing call to action: nothing you own leaves at the end of the month.
+import { Picture } from "astro:assets";
 import { defaultVersion } from "../lib/docs";
+import sintel from "../assets/thumb-sintel.jpg";
+import bunny from "../assets/thumb-bunny.jpg";
+import sprite from "../assets/thumb-sprite.jpg";
 const d = (page: string) => `/docs/${defaultVersion}/${page}`;
 
 const films = [
-  { title: "Sintel", img: "/thumb-sintel.jpg", leaving: "Leaving in 3 days" },
-  { title: "Big Buck Bunny", img: "/thumb-bunny.jpg", leaving: "Leaving Friday" },
-  { title: "Sprite Fright", img: "/thumb-sprite.jpg", leaving: "Last day to watch" },
+  { title: "Sintel", img: sintel, leaving: "Leaving in 3 days" },
+  { title: "Big Buck Bunny", img: bunny, leaving: "Leaving Friday" },
+  { title: "Sprite Fright", img: sprite, leaving: "Last day to watch" },
 ];
 ---
 
@@ -28,7 +32,7 @@ const films = [
         {films.map((f) => (
           <li>
             <span class="cta-poster">
-              <img src={f.img} alt="" width="480" height="270" loading="lazy" />
+              <Picture src={f.img} formats={["avif", "webp"]} fallbackFormat="jpg" alt="" />
               <span class="cta-leaving">{f.leaving}</span>
               <span class="cta-yours">Yours</span>
             </span>

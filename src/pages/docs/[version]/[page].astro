@@ -23,12 +23,22 @@ const editUrl = listed ? `https://github.com/yomiwatch/docs/edit/${versions.find
 
 {to ? <Redirect to={to} /> : (
 <Base title={title} wide>
+  <Fragment slot="head">
+    {/* Search: Pagefind's Component UI, made after the build (absent under `astro dev`). */}
+    <link rel="stylesheet" href="/pagefind/pagefind-component-ui.css" />
+    <script is:inline src="/pagefind/pagefind-component-ui.js" defer></script>
+    <script is:inline src="/docs.js" defer></script>
+  </Fragment>
+  <div class="search" slot="header">
+    <pagefind-modal-trigger placeholder="Search the docs"></pagefind-modal-trigger>
+    <pagefind-modal></pagefind-modal>
+  </div>
   <div class="docs">
     <aside class="docs-nav" aria-label="Documentation">
       {versions.length > 1 && (
         <label class="version">
           Version
-          <select onchange="location.href = this.value">
+          <select id="version">
             {versions.map((v) => (
               <option value={`/docs/${v.name}/${page}`} selected={v.name === version}>{v.label}</option>
             ))}
@@ -49,7 +59,8 @@ const editUrl = listed ? `https://github.com/yomiwatch/docs/edit/${versions.find
       ))}
     </aside>
     <main id="main" class="docs-main">
-      <article class="prose">
+      {/* Only the default version is in the search index (Pagefind, after the build). */}
+      <article class="prose" data-pagefind-body={version === defaultVersion ? "" : undefined}>
         <h1>{title}</h1>
         <Fragment set:html={html} />
       </article>

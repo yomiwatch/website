@@ -20,6 +20,18 @@ npm run build                     # static site in dist/
 npm run check                     # type check
 ```
 
+`npm run build` does three things after Astro: `pagefind --site dist` makes the docs search
+index (only pages of the default version, marked `data-pagefind-body`), and
+`scripts/compress.mjs` writes a `.br`, `.zst` and `.gz` next to every text file, which Caddy
+serves as they are (`precompressed`). Under `npm run dev` there is no search.
+
+Pictures go in `src/assets/` and on the page through `<Picture>` from `astro:assets`: Astro
+makes AVIF, WebP and JPEG in the widths given, with a hash in the name, so Caddy caches them for a
+year. `public/` is for files that need a fixed URL (favicons, `versions.json`, `robots.txt`).
+
+There is no inline JavaScript: the CSP allows scripts only from the site itself
+(`deploy/files/Caddyfile.tmpl`). Scripts go in a file (`public/docs.js`, `public/redirect.js`).
+
 ## Deploying
 
 By hand: *Actions → deploy → Run workflow*. It also runs by itself after a yomi-server release
