@@ -1,5 +1,6 @@
 // Writes one GitHub release of yomi-server into public/versions.json, the file
-// that servers (update check), the TV app and Connect read.
+// that only servers read (the update check). The tv and connect entries are the
+// minimum server API level those clients need; this script never touches them.
 //   node scripts/release-to-versions.mjs <tag>
 // Needs the gh CLI (GH_TOKEN in CI). The gh call is injectable for tests.
 import { execFileSync } from 'node:child_process';
