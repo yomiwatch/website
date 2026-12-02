@@ -1,44 +1,101 @@
 # Deploying yomi.watch
 
-The site is static: Caddy serves `/var/www/yomi.watch/current`, and the GitHub Action
-(`.github/workflows/deploy.yml`) uploads every build as a new release and switches the link.
+The site is static: Caddy serves `/var/www/yomi.watch/current`, a link to the newest release.
+A deploy is started by hand (*Actions → deploy → Run workflow*), and by `server-released.yml`
+after a yomi-server release changed `public/versions.json`. A push to `main` alone does not
+deploy.
 
-## Setting up the VPS (once)
+The workflow (`.github/workflows/deploy.yml`) builds the site, packs `dist/` into a
+deterministic `tar.gz`, signs it in the `release-signing` environment and sends it in the
+`production` environment over SSH to the VPS. There the `deploy` user can only run
+`yomi-web-activate` (`deploy/activate.sh`). It:
 
-As root, on Debian or Ubuntu:
+- checks the checksum and the signature
+- unpacks only plain files and directories
+- installs the release as `releases/<UTC time>-<commit>` and switches `current`
+- checks that Caddy serves the new `index.html`, and switches back if it does not
+
+It keeps the 5 newest releases. A stolen deploy key alone cannot put anything on the site:
+without a signature from a key in `RELEASE_SIGNING_PUBKEYS` every archive is refused.
+
+The setup follows yomi-connect's `deploy/setup-vps.sh` and its TV app releases.
+
+## Setting up the VPS
+
+A fresh Debian 12 or 13 VPS, with root login over SSH for the first run.
+
+1. Make the two keys for GitHub Actions on your Mac:
+
+   ```sh
+   ssh-keygen -t ed25519 -N '' -C yomi-web-deploy -f ~/.ssh/yomi-web-deploy
+   ssh-keygen -t ed25519 -N '' -C yomi-web-release-ci -f ~/.ssh/yomi-web-release-ci
+   ```
+
+2. Copy `deploy/vps.env.example` to `deploy/vps.env` and fill it in: your admin user and key,
+   the `.pub` halves of the two keys above, the VPS address and the host names. `vps.env` stays
+   out of git.
+
+3. Run the setup from this checkout:
+
+   ```sh
+   deploy/remote-setup.sh --user root    # the first time
+   deploy/remote-setup.sh                # later, as ADMIN_USER (after a change to vps.env)
+   ```
+
+   It checks `vps.env`, copies `deploy/` to `~/yomi-web-deploy` on the VPS and runs
+   `setup-vps.sh` there. That script:
+
+   - sets up your admin user (SSH key, sudo), unattended-upgrades, fail2ban and ufw (SSH, 80,
+     443)
+   - asks you to test the admin login in a second terminal before it switches off root and
+     password logins
+   - installs Caddy from its own repository, with the admin API on a socket
+   - installs `yomi-web-activate` and the restricted `deploy` user
+
+   At the end it prints the DNS records, the GitHub settings with the host key lines, and a
+   checklist. It is safe to run again.
+
+4. DNS: an A record (and AAAA with an IPv6 address) for `yomi.watch` and `www.yomi.watch` to the
+   VPS. Caddy gets the certificates itself.
+
+5. GitHub (*yomiwatch/website → Settings*), as the setup prints them:
+
+   | Where | Name | Value |
+   |---|---|---|
+   | Environment `production` | secret `VPS_SSH_KEY` | contents of `~/.ssh/yomi-web-deploy` (private) |
+   | Environment `production` | secret `VPS_KNOWN_HOSTS` | the host key lines from the setup |
+   | Environment `release-signing` | secret `RELEASE_SIGNING_KEY` | contents of `~/.ssh/yomi-web-release-ci` (private) |
+   | Actions variables | `VPS_HOST` | the VPS address |
+   | Actions variables | `VPS_SSH_PORT` | only when SSH is not on port 22 |
+
+   Restrict both environments to the branch `main`. Required reviewers also hold up the deploy
+   that `server-released.yml` starts after a server release.
+
+6. Deploy: *Actions → deploy → Run workflow*.
+
+The old secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` and `DEPLOY_KNOWN_HOSTS` are no
+longer used and can be deleted.
+
+### A VPS set up with the earlier manual steps
+
+`setup-vps.sh` also works on a VPS set up with the earlier version of this README:
+
+- The releases in `/var/www/yomi.watch` stay and are handed to root.
+- The `deploy` user's keys are replaced by the restricted `DEPLOY_PUBKEYS`.
+- The old `caddy-stable.list` source makes way for the new one.
+- `/etc/caddy/Caddyfile` is overwritten with `files/Caddyfile.tmpl`.
+
+## Releases and rollback
+
+As the admin on the VPS:
 
 ```sh
-# Caddy (https certificates for yomi.watch come automatically)
-apt-get install -y debian-keyring debian-archive-keyring apt-transport-https curl rsync
-curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
-curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' > /etc/apt/sources.list.d/caddy-stable.list
-apt-get update && apt-get install -y caddy
-
-# The user the Action logs in as; it may only write the site.
-useradd --create-home --shell /bin/bash deploy
-install -d -o deploy -g deploy /var/www/yomi.watch /var/www/yomi.watch/releases
-install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
-ssh-keygen -t ed25519 -N '' -C 'github-actions yomi.watch' -f /root/deploy_key
-install -m 600 -o deploy -g deploy /root/deploy_key.pub /home/deploy/.ssh/authorized_keys
-
-# The Caddy configuration from this repository
-cp Caddyfile /etc/caddy/Caddyfile && systemctl reload caddy
+sudo yomi-web-activate --list              # * marks the live release
+sudo yomi-web-activate --switch <version>  # back to an earlier release
 ```
 
-Then, in GitHub (yomiwatch/website → Settings → Secrets and variables → Actions):
+## Tests
 
-| Secret | Value |
-|---|---|
-| `DEPLOY_HOST` | the VPS IP or name |
-| `DEPLOY_USER` | `deploy` |
-| `DEPLOY_SSH_KEY` | the contents of `/root/deploy_key` (then delete that file) |
-| `DEPLOY_KNOWN_HOSTS` | the output of `ssh-keyscan <vps>` |
-
-Point the DNS of `yomi.watch` and `www.yomi.watch` (A record) at the VPS, open ports 80 and
-443, and run the Action once by hand (*Actions → deploy → Run workflow*).
-
-## Docs changes
-
-`yomiwatch/docs` has a workflow that sends a `docs-updated` event to this repository on every
-push, so the site is rebuilt. It needs a secret `WEBSITE_DISPATCH_TOKEN` there: a fine-grained
-token with *Contents: read and write* on `yomiwatch/website` only.
+```sh
+deploy/test/run.sh    # shellcheck and the tests (in a debian:12 container on macOS)
+```

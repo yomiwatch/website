@@ -1,18 +1,25 @@
-# Builds the site and puts it on the VPS, on every push to main, when the docs
-# change (yomiwatch/docs sends a "docs-updated" repository_dispatch), or by hand.
+# Builds the site, signs the archive and installs it on the VPS. Started by
+# hand (Actions -> deploy -> Run workflow) and by server-released.yml after it
+# wrote a new yomi-server release into versions.json. A push to main alone
+# does not deploy.
 #
-# Secrets:
-#   DEPLOY_HOST         the VPS (name or IP)
-#   DEPLOY_USER         user that owns /var/www/yomi.watch (deploy/README.md)
-#   DEPLOY_SSH_KEY      private key of that user (ed25519)
-#   DEPLOY_KNOWN_HOSTS  the VPS line(s) of `ssh-keyscan <host>`
+# The VPS side is deploy/activate.sh (yomi-web-activate, installed by
+# deploy/setup-vps.sh): it checks the checksum and the signature (namespace
+# yomi-web-release, against RELEASE_SIGNING_PUBKEYS), unpacks only plain
+# files and directories, switches `current` and rolls back if Caddy does not
+# serve the new index.html.
+#
+# Settings (deploy/README.md; setup-vps.sh prints the values):
+#   environment "release-signing" with secret RELEASE_SIGNING_KEY (private SSH
+#     key whose public half is in RELEASE_SIGNING_PUBKEYS on the VPS)
+#   environment "production" with secrets VPS_SSH_KEY (private key whose
+#     public half is in DEPLOY_PUBKEYS; it logs in as deploy) and
+#     VPS_KNOWN_HOSTS
+#   variables VPS_HOST, VPS_SSH_PORT (default 22)
+# Restrict both environments to the branch main.
 name: deploy
 
 on:
-  push:
-    branches: [main]
-  repository_dispatch:
-    types: [docs-updated]
   workflow_dispatch:
 
 permissions:
@@ -20,13 +27,17 @@ permissions:
 
 concurrency:
   group: deploy
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.pack.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -34,19 +45,105 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
-      - name: Upload
-        env:
-          HOST: ${{ secrets.DEPLOY_HOST }}
-          USER: ${{ secrets.DEPLOY_USER }}
-          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      - name: Pack
+        id: pack
         run: |
-          install -d -m 700 ~/.ssh
-          printf '%s\n' "$KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          release="releases/$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
-          # New release next to the old ones, then switch the link in one step;
-          # keep the last five releases.
-          rsync -a --delete dist/ "$USER@$HOST:/var/www/yomi.watch/$release/"
-          # shellcheck disable=SC2029 # $release is meant to expand here
-          ssh "$USER@$HOST" "cd /var/www/yomi.watch && ln -sfn $release current.tmp && mv -T current.tmp current && ls -1d releases/* | head -n -5 | xargs -r rm -rf"
+          version="$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          test -f dist/index.html
+          if [ -n "$(find dist ! -type f ! -type d)" ]; then
+            echo "::error::dist/ holds something other than files and directories; the VPS refuses those"
+            exit 1
+          fi
+          mkdir out
+          # Deterministic: sorted names, fixed times (the VPS gives the files
+          # the install time), owner 0, modes 0644/0755, no gzip timestamp.
+          tar --sort=name --mtime='1980-01-01 00:00:00Z' --owner=0 --group=0 --numeric-owner \
+            --mode='u=rwX,go=rX' --format=ustar -C dist -cf - . | gzip -n -9 > out/site.tar.gz
+          (cd out && sha256sum site.tar.gz > site.tar.gz.sha256)
+          echo "$version: $(cat out/site.tar.gz.sha256)"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: out/
+          retention-days: 7
+
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    # A separate environment from "production": the deploy key alone cannot
+    # get an archive accepted by the VPS, and this job never touches the VPS.
+    environment: release-signing
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: out
+      - name: Sign
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: |
+          cd out
+          sha256sum -c site.tar.gz.sha256
+          if [ -z "$RELEASE_SIGNING_KEY" ]; then
+            echo "::error::set the RELEASE_SIGNING_KEY secret of the release-signing environment"
+            exit 1
+          fi
+          umask 077
+          key=$(mktemp)
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$RELEASE_SIGNING_KEY" > "$key"
+          ssh-keygen -q -Y sign -f "$key" -n yomi-web-release site.tar.gz
+          # Check the signature against the key's own public half.
+          printf 'ci namespaces="yomi-web-release" %s\n' "$(ssh-keygen -y -f "$key")" > signers
+          ssh-keygen -Y verify -f signers -I ci -n yomi-web-release -s site.tar.gz.sig < site.tar.gz
+          rm -f signers
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signature
+          path: out/site.tar.gz.sig
+          retention-days: 7
+
+  deploy:
+    needs: [build, sign]
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: out
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signature
+          path: out
+      - name: Deploy to the VPS
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          VPS_HOST: ${{ vars.VPS_HOST }}
+          VPS_SSH_PORT: ${{ vars.VPS_SSH_PORT || '22' }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          for v in VPS_HOST VPS_SSH_KEY VPS_KNOWN_HOSTS; do
+            if [ -z "${!v}" ]; then
+              echo "::error::$v is not set (see deploy/README.md)"
+              exit 1
+            fi
+          done
+          cd out
+          sha256sum -c site.tar.gz.sha256
+          umask 077
+          key=$(mktemp)
+          known=$(mktemp)
+          trap 'rm -f "$key" "$known"' EXIT
+          printf '%s\n' "$VPS_SSH_KEY" > "$key"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$known"
+          sha=$(cut -d' ' -f1 site.tar.gz.sha256)
+          sig=$(base64 -w0 < site.tar.gz.sig)
+          # The deploy user's forced command is yomi-web-activate: it reads
+          # the header line and the archive from stdin.
+          { printf '%s %s %s\n' "$VERSION" "$sha" "$sig"; cat site.tar.gz; } |
+            ssh -i "$key" -p "$VPS_SSH_PORT" -o IdentitiesOnly=yes -o BatchMode=yes \
+              -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$known" \
+              "deploy@$VPS_HOST"

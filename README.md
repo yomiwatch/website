@@ -20,6 +20,11 @@ npm run build                     # static site in dist/
 npm run check                     # type check
 ```
 
+## Deploying
+
+By hand: *Actions → deploy → Run workflow*. A push to `main` alone does not deploy. The VPS
+setup, the signed releases and rollback are in [deploy/README.md](deploy/README.md).
+
 ## A new docs version
 
 Make the branch in yomiwatch/docs (for example `1.x`), add it to `src/versions.json` and set
@@ -54,4 +59,4 @@ To warn in advance that the TV app or Connect will need a newer server, edit `tv
 Announce at least 3 months ahead, and only raise to a level L when the newest server release
 below L is at least 12 months old. When the date comes, ship the raised constant in the TV app or
 Connect, raise `minServerApiLevel` here and set `planned` back to `null`. The release
-script never touches `tv` or `connect`.
+script never touches `tv` or `connect`. A push does not deploy: run the deploy workflow after it.

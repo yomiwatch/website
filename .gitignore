@@ -2,3 +2,4 @@ node_modules/
 dist/
 .astro/
 .docs/
+deploy/vps.env

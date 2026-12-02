@@ -1,9 +1,16 @@
-# yomi.watch on the VPS. Install as /etc/caddy/Caddyfile (or import it from there).
-# The site lives in /var/www/yomi.watch/current, a link to the latest release
-# that the GitHub Action uploads (see deploy/README.md).
+# Managed by the website's setup-vps.sh; changes are overwritten on re-run.
+{
+	@CADDY_EMAIL_LINE@
+	# Admin API on a unix socket in /run/caddy (0750, caddy only) instead of
+	# localhost:2019, where any local process could change the config.
+	admin unix/@CADDY_ADMIN_SOCKET@
+}
 
-yomi.watch {
-	root * /var/www/yomi.watch/current
+# The site lives in @SITE_DIR@/current, a link to the latest release that
+# yomi-web-activate installs (see deploy/README.md). Until the first release
+# there is no `current` and the site answers 404.
+@SITE_HOST@ {
+	root * @SITE_DIR@/current
 	encode zstd gzip
 
 	# Docs without a page go to the introduction of the default version.
@@ -19,6 +26,7 @@ yomi.watch {
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
 		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'"
+		-Server
 	}
 	# Files in _astro/ have a content hash in their name.
 	header /_astro/* Cache-Control "public, max-age=31536000, immutable"
@@ -26,14 +34,11 @@ yomi.watch {
 	# The update check of servers, the TV app and Connect; changes on a release.
 	header /versions.json Cache-Control "public, max-age=3600"
 
+	# No access log: visitors' addresses are not kept.
 	file_server
 
 	handle_errors 404 {
 		rewrite * /404.html
 		file_server
 	}
-}
-
-www.yomi.watch {
-	redir https://yomi.watch{uri} permanent
 }

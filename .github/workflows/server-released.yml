@@ -1,5 +1,5 @@
-# Writes a yomi-server release into public/versions.json and pushes it to main
-# (the push runs deploy.yml). Sent by yomi-server's release workflow
+# Writes a yomi-server release into public/versions.json, pushes it to main
+# and starts deploy.yml. Sent by yomi-server's release workflow
 # (repository_dispatch "server-released" with {tag}) or run by hand.
 name: server-released
 
