@@ -70,3 +70,11 @@ Announce at least 3 months ahead, and only raise to a level L when the newest se
 below L is at least 12 months old. When the date comes, ship the raised constant in the TV app or
 Connect, raise `minServerApiLevel` here and set `planned` back to `null`. The release
 script never touches `tv` or `connect`. A push does not deploy: run the deploy workflow after it.
+
+## License
+
+The code of this site is licensed under the [MIT License](LICENSE). The Yomi name and logo are
+not covered by it. The films and images in the screenshots (Sintel, Big Buck Bunny, Sprite
+Fright and the other Blender Studio open movies) are © Blender Foundation,
+[studio.blender.org](https://studio.blender.org/films/), under CC BY. The documentation comes
+from [yomiwatch/docs](https://github.com/yomiwatch/docs), under CC BY 4.0.
