@@ -114,6 +114,7 @@ test_case "Caddyfile: the site, the redirects, the admin socket"
 	assert_contains "$out" "admin unix//run/caddy/admin.sock"
 	assert_contains "$out" "yomi.watch {"$'\n'"	root * /var/www/yomi.watch/current"
 	assert_contains "$out" "www.yomi.watch {"$'\n'"	redir https://yomi.watch{uri} permanent"
+	assert_contains "$out" "redir /install.sh https://raw.githubusercontent.com/yomiwatch/yomi-server/main/deploy/install.sh 302"
 	[[ ! $out =~ @[A-Z][A-Z0-9_]*@ ]] || fail_test "placeholder left: ${BASH_REMATCH[0]}"
 	finish >/dev/null
 ) || fail_test "see above"

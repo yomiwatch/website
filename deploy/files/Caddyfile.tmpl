@@ -17,6 +17,10 @@
 	# version (also /docs/<page> without a version) are pages of the site.
 	redir /docs/ /docs
 
+	# The Linux install script (curl -fsSL https://yomi.watch/install.sh | sudo sh)
+	# lives in yomi-server on main. 302, so the target can still change.
+	redir /install.sh https://raw.githubusercontent.com/yomiwatch/yomi-server/main/deploy/install.sh 302
+
 	# Astro builds /docs/0.x/linux as docs/0.x/linux.html.
 	try_files {path} {path}.html {path}/index.html
 
