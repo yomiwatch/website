@@ -31,6 +31,18 @@ year. `public/` is for files that need a fixed URL (favicons, `versions.json`, `
 
 There is no inline JavaScript: the CSP allows scripts only from the site itself
 (`deploy/files/Caddyfile.tmpl`). Scripts go in a file (`public/docs.js`, `public/redirect.js`).
+The JSON-LD blocks (`<script type="application/ld+json">`) are data, not scripts: the CSP does
+not apply to them.
+
+For AI tools and search engines, all made from the docs at build time:
+
+- every docs page also as Markdown (`/docs/0.x/installation.md`), linked from the page with
+  `<link rel="alternate" type="text/markdown">`;
+- `/llms.txt` (what Yomi is, and every page of the default version with its description) and
+  `/llms-full.txt` (all those pages in one file), see `src/lib/llms.ts`;
+- a description per docs page, from its first paragraph (`describe` in `src/lib/docs.ts`);
+- structured data (schema.org): the software on the home page, an article with breadcrumbs on
+  every docs page. The facts about Yomi are in `src/lib/site.ts`.
 
 ## Deploying
 

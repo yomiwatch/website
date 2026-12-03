@@ -2,6 +2,7 @@
 import Redirect from "../../../components/Redirect.astro";
 import Base from "../../../layouts/Base.astro";
 import { defaultVersion, navigation, pages, renderPage, retiredVersions, versions } from "../../../lib/docs";
+import { ids } from "../../../lib/site";
 
 export function getStaticPaths() {
   return [
@@ -17,12 +18,43 @@ const { version, page } = Astro.params as { version: string; page: string };
 const { to } = Astro.props as { to?: string };
 const listed = !to;
 const nav = listed ? navigation(version) : [];
-const { title, toc, html } = listed ? await renderPage(version, page) : { title: "", toc: "", html: "" };
+const { title, description, toc, html } = listed ? await renderPage(version, page) : { title: "", description: "", toc: "", html: "" };
 const editUrl = listed ? `https://github.com/yomiwatch/docs/edit/${versions.find((v) => v.name === version)!.branch}/${page}.md` : "";
+
+// Structured data: the page as a technical article about Yomi, with Docs > group > page as
+// its breadcrumbs (a group has no page of its own; it links to its first page, and is left out when that is
+// the Docs link itself or this page).
+const site = Astro.site!;
+const url = new URL(`/docs/${version}/${page}`, site).href;
+const group = nav.find((g) => g.links.some((l) => l.page === page));
+const crumbs = [
+  { name: "Docs", url: new URL(`/docs/${version}/introduction`, site).href },
+  ...(group && !["introduction", page].includes(group.links[0].page) ? [{ name: group.title, url: new URL(`/docs/${version}/${group.links[0].page}`, site).href }] : []),
+  { name: title, url },
+];
+const jsonLd = listed && {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      headline: title,
+      description: description || undefined,
+      url,
+      inLanguage: "en",
+      isPartOf: { "@id": ids(site).website },
+      about: { "@id": ids(site).software },
+      proficiencyLevel: "Beginner",
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: c.url })),
+    },
+  ],
+};
 ---
 
 {to ? <Redirect to={to} /> : (
-<Base title={title} wide>
+<Base title={title} description={description || undefined} markdown={`/docs/${version}/${page}.md`} jsonLd={jsonLd || undefined} wide>
   <Fragment slot="head">
     {/* Search: Pagefind's Component UI, made after the build (absent under `astro dev`). */}
     <link rel="stylesheet" href="/pagefind/pagefind-component-ui.css" />

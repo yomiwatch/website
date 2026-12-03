@@ -3,6 +3,7 @@ import { getImage } from "astro:assets";
 import "../styles/site.css";
 import Logo from "../components/Logo.astro";
 import home from "../assets/screenshot-home.webp";
+import { siteDescription } from "../lib/site";
 
 interface Props {
   title?: string;
@@ -10,8 +11,12 @@ interface Props {
   wide?: boolean;
   /** Not for search engines (the 404 page). */
   noindex?: boolean;
+  /** The same page as Markdown, for AI tools (docs pages). */
+  markdown?: string;
+  /** Structured data (schema.org) for search engines and AI tools. */
+  jsonLd?: object;
 }
-const { title, description = "Yomi turns the movies and series on a computer at home into your own streaming service, for your TV and your browser.", wide = false, noindex = false } = Astro.props;
+const { title, description = siteDescription, wide = false, noindex = false, markdown, jsonLd } = Astro.props;
 const fullTitle = title ? `${title} – Yomi` : "Yomi – Your own streaming service";
 const path = Astro.url.pathname.replace(/(\/index)?\.html$/, "") || "/";
 const canonical = new URL(path, Astro.site).href;
@@ -42,6 +47,10 @@ const ogImageUrl = new URL(ogImage.src, Astro.site).href;
     <meta property="og:image:height" content={String(ogImage.attributes.height)} />
     <meta property="og:image:alt" content="The Yomi home screen." />
     <meta name="twitter:card" content="summary_large_image" />
+    {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
+    {/* A data block, not a script: the Content-Security-Policy does not apply to it. "<" is
+        escaped so the text cannot end the element. */}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replaceAll("<", "\\u003c")} />}
     <slot name="head" />
     <script is:inline src="/colorful.js"></script>
   </head>

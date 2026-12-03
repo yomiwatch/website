@@ -6,7 +6,7 @@ import { extname, join } from "node:path";
 import { brotliCompressSync, constants, gzipSync, zstdCompressSync } from "node:zlib";
 
 const dir = process.argv[2] ?? "dist";
-const text = new Set([".html", ".css", ".js", ".mjs", ".json", ".svg", ".xml", ".txt"]);
+const text = new Set([".html", ".css", ".js", ".mjs", ".json", ".svg", ".xml", ".txt", ".md"]);
 
 const encoders = {
   br: (b) =>

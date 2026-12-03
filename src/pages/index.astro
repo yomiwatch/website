@@ -7,6 +7,7 @@ import Cta from "../components/Cta.astro";
 import { Picture } from "astro:assets";
 import type { ImageOutputFormat } from "astro";
 import { defaultVersion } from "../lib/docs";
+import { discord, github, ids, latestRelease, siteDescription } from "../lib/site";
 import home from "../assets/screenshot-home.webp";
 import profiles from "../assets/screenshot-profiles.jpg";
 import player from "../assets/screenshot-player.jpg";
@@ -24,9 +25,38 @@ const heroSizes = "(max-width: 900px) calc(100vw - 48px), 860px";
 const galleryWidths = [480, 768, 1008, 1440];
 const gallerySizes = "(max-width: 700px) calc(100vw - 48px), 504px";
 
+// Structured data: what Yomi is, for search engines and AI tools. Only facts the site states.
+const site = Astro.site!;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": ids(site).website,
+      name: "Yomi",
+      url: site.href,
+      inLanguage: "en",
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": ids(site).software,
+      name: "Yomi",
+      description: siteDescription,
+      url: site.href,
+      applicationCategory: "MultimediaApplication",
+      applicationSubCategory: "Media server",
+      operatingSystem: "Linux, Unraid, Synology DSM, Raspberry Pi OS",
+      softwareVersion: latestRelease,
+      installUrl: new URL(d("installation"), site).href,
+      softwareHelp: { "@type": "CreativeWork", url: new URL(d("introduction"), site).href },
+      sameAs: [github, discord],
+    },
+  ],
+};
+
 ---
 
-<Base>
+<Base jsonLd={jsonLd}>
   <main id="main">
     <section class="hero">
       <div class="bar hero-grid">
