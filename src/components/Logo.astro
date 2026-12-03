@@ -1,0 +1,25 @@
+---
+// The wordmark inline, so it takes its colours from --logo, --logo-mid and
+// --logo-dark (same geometry as public/logo.svg, from yomi-tv's tools/brand).
+---
+
+<svg viewBox="13.13 0.13 236.24 83.74" width="79" height="28" role="img" aria-label="Yomi">
+  <defs>
+    <linearGradient id="site-logo-fold" gradientUnits="userSpaceOnUse" x1="74" y1="18" x2="50" y2="50">
+      <stop offset="0" style="stop-color: var(--logo)" />
+      <stop offset="0.2" style="stop-color: var(--logo)" />
+      <stop offset="0.5" style="stop-color: var(--logo-mid)" />
+      <stop offset="0.8" style="stop-color: var(--logo-dark)" />
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke-width="21" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M74 18 L50 50" stroke="url(#site-logo-fold)" />
+    <path d="M26 18 L48 47.33 A10 10 0 0 1 50 53.33 V71" style="stroke: var(--logo)" />
+  </g>
+  <g fill="none" stroke-width="18" stroke-linecap="round" style="stroke: var(--logo)">
+    <circle cx="103" cy="53.5" r="19" />
+    <path d="M148 72.5 V50.5 A16 16 0 0 1 180 50.5 V72.5 M180 50.5 A16 16 0 0 1 212 50.5 V72.5" />
+    <path d="M238 72.5 V34.5" />
+  </g>
+  <circle cx="238" cy="11.5" r="9" style="fill: var(--logo)" />
+</svg>

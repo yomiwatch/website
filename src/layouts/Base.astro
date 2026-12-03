@@ -1,6 +1,7 @@
 ---
 import { getImage } from "astro:assets";
 import "../styles/site.css";
+import Logo from "../components/Logo.astro";
 import home from "../assets/screenshot-home.webp";
 
 interface Props {
@@ -42,12 +43,13 @@ const ogImageUrl = new URL(ogImage.src, Astro.site).href;
     <meta property="og:image:alt" content="The Yomi home screen." />
     <meta name="twitter:card" content="summary_large_image" />
     <slot name="head" />
+    <script is:inline src="/colorful.js"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class={wide ? "bar bar-wide" : "bar"}>
-        <a class="brand" href="/" aria-label="Yomi home"><img src="/logo.svg" alt="Yomi" width="90" height="32" /></a>
+        <a class="brand" href="/" aria-label="Yomi home"><Logo /></a>
         <slot name="header" />
         <nav aria-label="Site">
           <a href="/docs" aria-current={path.startsWith("/docs") ? "page" : undefined}>Docs</a>
