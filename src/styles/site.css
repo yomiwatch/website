@@ -118,6 +118,11 @@ a:hover { color: var(--accent-hover); }
 }
 .docs-nav a:hover { color: var(--text); background: var(--surface); }
 .docs-nav a[aria-current="page"] { color: var(--accent); background: var(--accent-tint); font-weight: 600; }
+.docs-menu > summary { display: none; }
+/* Wide screens: the menu is always open, even before docs.js runs. */
+@media (min-width: 761px) {
+  .docs-menu::details-content { content-visibility: visible; display: contents; }
+}
 .docs-toc ul ul { padding-left: 12px; }
 .docs-toc a { display: block; padding: 3px 0; color: var(--muted); text-decoration: none; font-size: 14px; }
 .docs-toc a:hover { color: var(--text); }
@@ -172,7 +177,25 @@ a:hover { color: var(--accent-hover); }
 }
 @media (max-width: 760px) {
   .docs { grid-template-columns: 1fr; gap: 0; }
-  .docs-nav { position: static; max-height: none; padding-bottom: 0; border-bottom: 1px solid var(--line); }
+  .docs-nav { position: static; max-height: none; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .docs-menu > summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .docs-menu > summary::-webkit-details-marker { display: none; }
+  .docs-menu > summary::after { content: "▾"; margin-left: auto; color: var(--muted); transition: transform 0.15s; }
+  .docs-menu[open] > summary::after { transform: rotate(180deg); }
+  .docs-menu-current { color: var(--muted); font-weight: 400; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .docs-menu[open] > summary { margin-bottom: 20px; }
   .hero { padding: 64px 0 48px; }
 }
 

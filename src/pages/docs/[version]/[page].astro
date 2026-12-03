@@ -35,6 +35,9 @@ const editUrl = listed ? `https://github.com/yomiwatch/docs/edit/${versions.find
   </div>
   <div class="docs">
     <aside class="docs-nav" aria-label="Documentation">
+      {/* On a phone the menu is folded away behind one button; on wider screens it is always open. */}
+      <details class="docs-menu">
+        <summary><span>Menu</span><span class="docs-menu-current">{title}</span></summary>
       {versions.length > 1 && (
         <label class="version">
           Version
@@ -57,6 +60,7 @@ const editUrl = listed ? `https://github.com/yomiwatch/docs/edit/${versions.find
           </ul>
         </section>
       ))}
+      </details>
     </aside>
     <main id="main" class="docs-main">
       {/* Only the default version is in the search index (Pagefind, after the build). */}
