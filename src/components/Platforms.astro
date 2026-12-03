@@ -46,10 +46,7 @@ const platforms = [
               <svg viewBox="0 0 24 24" set:html={icons[p.key]} />
             </span>
             <span class="body">
-              <strong>
-                {p.name}
-                {p.main && <span class="tag">Recommended</span>}
-              </strong>
+              <strong>{p.name}</strong>
               <span>{p.text}</span>
             </span>
             <span class="arrow" aria-hidden="true">→</span>
@@ -107,14 +104,6 @@ const platforms = [
   .body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .body strong { display: flex; align-items: center; gap: 8px; font-size: 17px; }
   .body > span { color: var(--muted); font-size: 14px; }
-  .tag {
-    padding: 1px 8px;
-    border-radius: 999px;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-size: 11px;
-    font-weight: 700;
-  }
   .arrow { margin-left: auto; color: var(--muted); font-size: 18px; transition: transform 0.15s, color 0.15s; }
   .platform-grid a:hover .arrow { color: var(--accent); transform: translateX(3px); }
 
