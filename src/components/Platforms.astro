@@ -14,7 +14,7 @@ const icons: Record<string, string> = {
 };
 
 const platforms = [
-  { key: "unraid", name: "Unraid", text: "The Docker template. Yomi's home platform.", page: "unraid", main: true },
+  { key: "unraid", name: "Unraid", text: "The Docker template. Yomi's home platform.", page: "unraid" },
   { key: "docker", name: "Docker Compose", text: "Any Linux server with Docker.", page: "docker" },
   { key: "synology", name: "Synology", text: "Container Manager, DSM 7.2 or later.", page: "synology" },
   { key: "linux", name: "Linux", text: "As a service on Debian or Ubuntu.", page: "linux" },
@@ -40,7 +40,7 @@ const platforms = [
     </div>
     <ul class="platform-grid">
       {platforms.map((p) => (
-        <li class={p.main ? "main" : undefined}>
+        <li>
           <a href={d(p.page)}>
             <span class="icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" set:html={icons[p.key]} />
@@ -106,8 +106,6 @@ const platforms = [
   .body > span { color: var(--muted); font-size: 14px; }
   .arrow { margin-left: auto; color: var(--muted); font-size: 18px; transition: transform 0.15s, color 0.15s; }
   .platform-grid a:hover .arrow { color: var(--accent); transform: translateX(3px); }
-
-  .main a { border-color: rgba(242, 181, 68, 0.45); background: linear-gradient(180deg, rgba(242, 181, 68, 0.1), var(--surface)); }
 
   @media (prefers-reduced-motion: reduce) {
     .platform-grid a, .arrow { transition: none; }
