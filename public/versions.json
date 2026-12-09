@@ -1,8 +1,8 @@
 {
   "stable": {
-    "version": "0.3.0",
-    "date": "2026-12-08",
-    "notes": "https://github.com/yomiwatch/yomi-server/releases/tag/v0.3.0",
+    "version": "0.4.0",
+    "date": "2026-12-09",
+    "notes": "https://github.com/yomiwatch/yomi-server/releases/tag/v0.4.0",
     "highlights": []
   },
   "prerelease": null,
