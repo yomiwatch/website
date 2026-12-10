@@ -53,6 +53,10 @@
 	}
 
 	handle_errors 404 {
+		# The headers above stay on an error response, and file_server keeps a
+		# Content-Type that is already set: without this a missing /x.md would
+		# send the 404 page as text/markdown, which browsers show as source.
+		header Content-Type "text/html; charset=utf-8"
 		rewrite * /404.html
 		file_server {
 			precompressed br zstd gzip
