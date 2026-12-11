@@ -200,6 +200,11 @@ test_case "TV app: its own site block, deploy user and signers"
 	assert_contains "$out" "yomi.watch {"$'\n'"	root * /var/www/yomi.watch/current"
 	assert_contains "$out" "tv-app.yomi.watch {"
 	assert_contains "$out" "root * /var/www/yomi-tv/current"
+	csp=$(grep -o 'Content-Security-Policy "[^"]*"' <<<"${out#*tv-app.yomi.watch \{}")
+	for d in "default-src 'self'" "script-src 'self';" "media-src 'self' https: blob:" "connect-src 'self' https:;" "worker-src 'self' blob:" "object-src 'none'" "base-uri 'none'"; do
+		assert_contains "$csp" "$d" "the TV app's Content-Security-Policy"
+	done
+	assert_not_contains "$csp" "frame-ancestors" "the TV app's Content-Security-Policy"
 	[[ ! $out =~ @[A-Z][A-Z0-9_]*@ ]] || fail_test "placeholder left: ${BASH_REMATCH[0]}"
 	ak=$(render_tv_deploy_authorized_keys)
 	assert_contains "$ak" "restrict,command=\"sudo -n /usr/local/sbin/yomi-tv-activate\" $TV_DEPLOY_KEY"

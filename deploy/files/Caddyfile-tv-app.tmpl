@@ -6,13 +6,19 @@
 @TV_APP_HOST@ {
 	encode zstd gzip
 
-	# No Content-Security-Policy and no X-Frame-Options: the app talks to
-	# any home server and to the pairing service, and the TV platform may
-	# embed it.
+	# Content-Security-Policy: scripts, styles and fonts only from the app
+	# itself. The home server has any https address, so https: for the API,
+	# the pairing service, images, video and subtitles; blob: for hls.js
+	# (MediaSource and its worker). 'unsafe-inline' for styles only: Solid
+	# puts style attributes in its templates; no inline script ever runs.
+	# No frame-ancestors and no X-Frame-Options: the TV platform may embed it.
+	# Titan's SDK (if the app ever uses it) talks to *.titanos.tv, which
+	# https: covers; loading it from Titan's CDN would need script-src too.
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "no-referrer"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https:; media-src 'self' https: blob:; connect-src 'self' https:; worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
 		-Server
 	}
 
