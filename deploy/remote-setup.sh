@@ -79,7 +79,7 @@ dest=$user@$host
 # and COPYFILE_DISABLE keep macOS metadata out.
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
-cp "$here/setup-vps.sh" "$here/activate.sh" "$stage/"
+cp "$here/setup-vps.sh" "$here/activate.sh" "$here/tv-activate.sh" "$stage/"
 cp -R "$here/files" "$stage/"
 cp "$config" "$stage/vps.env"
 chmod 600 "$stage/vps.env"

@@ -13,6 +13,10 @@ ADMIN_KEY=$(key admin)
 DEPLOY_KEY=$(key yomi-web-deploy)
 SIGN_KEY=$(key yomi-web-release-ci)
 SIGN_KEY2=$(key release-owner)
+TV_DEPLOY_KEY=$(key yomi-tv-deploy)
+TV_SIGN_KEY=$(key yomi-tv-release-ci)
+# The TV app's settings, for write_config.
+TV=(TV_APP_HOST=tv-app.yomi.watch "TV_DEPLOY_PUBKEYS=\"$TV_DEPLOY_KEY\"" "TV_RELEASE_SIGNING_PUBKEYS=\"$TV_SIGN_KEY"$'\n'"$SIGN_KEY2\"")
 
 # write_config <extra lines...>: a valid vps.env, with the extra lines after it.
 write_config() {
@@ -96,6 +100,39 @@ write_config 'DEPLOY_PUBKEYS='
 check
 assert_eq 0 "$RC" "no deploy keys is allowed (no deploy user)"$'\n'"$OUT"
 
+test_case "TV app: a valid config passes; the host and its keys are checked"
+write_config "${TV[@]}"
+check
+assert_eq 0 "$RC" "exit code"$'\n'"$OUT"
+rejected "ADMIN_USER cannot be 'deploy-tv'" "${TV[@]}" 'ADMIN_USER=deploy-tv'
+rejected "TV_APP_HOST must be a lowercase host name" "${TV[@]}" 'TV_APP_HOST=TV.yomi.watch'
+rejected "TV_APP_HOST must differ from SITE_HOST" "${TV[@]}" 'TV_APP_HOST=yomi.watch'
+rejected "TV_APP_HOST must differ from SITE_HOST and REDIRECT_HOSTS" "${TV[@]}" 'TV_APP_HOST=www.yomi.watch'
+rejected "TV_DEPLOY_PUBKEYS is required" "${TV[@]}" 'TV_DEPLOY_PUBKEYS='
+rejected "TV_RELEASE_SIGNING_PUBKEYS is required" "${TV[@]}" 'TV_RELEASE_SIGNING_PUBKEYS='
+rejected "TV_DEPLOY_PUBKEYS must be separate keys, not ADMIN_SSH_KEY" "${TV[@]}" "TV_DEPLOY_PUBKEYS=\"$ADMIN_KEY\""
+rejected "is also a website deploy key" "${TV[@]}" "TV_DEPLOY_PUBKEYS=\"$DEPLOY_KEY\""
+rejected "is also a release signing key" "${TV[@]}" "TV_DEPLOY_PUBKEYS=\"$SIGN_KEY\""
+rejected "TV_DEPLOY_PUBKEYS: the key" "${TV[@]}" "TV_DEPLOY_PUBKEYS=\"$TV_DEPLOY_KEY"$'\n'"$TV_DEPLOY_KEY\""
+rejected "TV_RELEASE_SIGNING_PUBKEYS must not contain ADMIN_SSH_KEY" "${TV[@]}" "TV_RELEASE_SIGNING_PUBKEYS=\"$ADMIN_KEY\""
+rejected "TV_RELEASE_SIGNING_PUBKEYS: '" "${TV[@]}" "TV_RELEASE_SIGNING_PUBKEYS=\"$TV_DEPLOY_KEY\""
+rejected "TV_RELEASE_SIGNING_PUBKEYS: '" "${TV[@]}" "TV_RELEASE_SIGNING_PUBKEYS=\"$DEPLOY_KEY\""
+rejected "TV_RELEASE_SIGNING_PUBKEYS: two keys have the comment" "${TV[@]}" "TV_RELEASE_SIGNING_PUBKEYS=\"$TV_SIGN_KEY"$'\n'"$(key y | sed 's/ y$/ yomi-tv-release-ci/')\""
+write_config "TV_DEPLOY_PUBKEYS=\"$TV_DEPLOY_KEY\""
+check
+assert_eq 0 "$RC" "TV keys without TV_APP_HOST"$'\n'"$OUT"
+assert_contains "$OUT" "are ignored: TV_APP_HOST is empty"
+
+test_case "remote-setup.sh copies every script setup-vps.sh installs"
+# "$SCRIPT_DIR/<name>.sh" in setup-vps.sh, as "$here/<name>.sh" in remote-setup.sh's cp lines.
+# shellcheck disable=SC2016 # literal $SCRIPT_DIR and $here
+installed=$(grep -o '"\$SCRIPT_DIR/[a-z-]*\.sh"' "$SETUP" | sed 's#^"\$SCRIPT_DIR/##; s#"$##' | sort -u)
+assert_contains "$installed" "tv-activate.sh" "scripts setup-vps.sh installs"
+copied=$(grep '^cp ' "$DEPLOY_DIR/remote-setup.sh")
+while IFS= read -r f; do
+	assert_contains "$copied" "\$here/$f" "remote-setup.sh's cp lines"
+done <<<"$installed"
+
 # Sources the script (main does not run) with a config, for the render functions.
 load() {
 	write_config "$@"
@@ -152,6 +189,40 @@ test_case "release signers: one line per key, restricted to the website's namesp
 	assert_contains "$signers" "release-owner namespaces=\"yomi-web-release\" ${SIGN_KEY2% *}"
 	assert_eq 2 "$(grep -c 'namespaces=' <<<"$signers")" "number of signer lines"
 	assert_eq "SITE_HOST=yomi.watch" "$(render_site_conf | grep -v '^#')" "site.conf"
+	finish >/dev/null
+) || fail_test "see above"
+
+test_case "TV app: its own site block, deploy user and signers"
+(
+	TESTS_FAILED=0
+	load "${TV[@]}"
+	out=$(render_caddyfile)
+	assert_contains "$out" "yomi.watch {"$'\n'"	root * /var/www/yomi.watch/current"
+	assert_contains "$out" "tv-app.yomi.watch {"
+	assert_contains "$out" "root * /var/www/yomi-tv/current"
+	[[ ! $out =~ @[A-Z][A-Z0-9_]*@ ]] || fail_test "placeholder left: ${BASH_REMATCH[0]}"
+	ak=$(render_tv_deploy_authorized_keys)
+	assert_contains "$ak" "restrict,command=\"sudo -n /usr/local/sbin/yomi-tv-activate\" $TV_DEPLOY_KEY"
+	assert_eq 1 "$(grep -c '^restrict' <<<"$ak")" "number of TV deploy keys"
+	sudoers=$(render_tv_deploy_sudoers)
+	assert_contains "$sudoers" 'deploy-tv ALL=(root) NOPASSWD: /usr/local/sbin/yomi-tv-activate ""'
+	if command -v visudo >/dev/null 2>&1; then
+		printf '%s\n' "$sudoers" >"$WORK/tv-sudoers"
+		visudo -cqf "$WORK/tv-sudoers" || fail_test "visudo rejects the TV deploy sudoers"
+	fi
+	signers=$(render_tv_release_signers)
+	assert_contains "$signers" "yomi-tv-release-ci namespaces=\"yomi-tv-release\" ${TV_SIGN_KEY% *}"
+	assert_contains "$signers" "release-owner namespaces=\"yomi-tv-release\" ${SIGN_KEY2% *}"
+	assert_not_contains "$signers" "yomi-web-release"
+	assert_not_contains "$(render_release_signers)" "yomi-tv-release"
+	assert_eq "TV_APP_HOST=tv-app.yomi.watch" "$(render_tv_app_conf | grep -v '^#')" "tv-app.conf"
+	assert_eq "jesse deploy deploy-tv" "$SSH_ALLOW_USERS" "AllowUsers"
+	finish >/dev/null
+) || fail_test "see above"
+(
+	TESTS_FAILED=0
+	load
+	assert_not_contains "$(render_caddyfile)" "yomi-tv"
 	finish >/dev/null
 ) || fail_test "see above"
 

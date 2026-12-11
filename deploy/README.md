@@ -19,7 +19,8 @@ deterministic `tar.gz`, signs it in the `release-signing` environment and sends 
 It keeps the 5 newest releases. A stolen deploy key alone cannot put anything on the site:
 without a signature from a key in `RELEASE_SIGNING_PUBKEYS` every archive is refused.
 
-The setup follows yomi-connect's `deploy/setup-vps.sh` and its TV app releases.
+The setup follows yomi-connect's `deploy/setup-vps.sh`. With `TV_APP_HOST` the VPS also
+serves the TV app, see [The TV app](#the-tv-app-tv-appyomiwatch).
 
 ## Setting up the VPS
 
@@ -85,6 +86,42 @@ longer used and can be deleted.
 - The `deploy` user's keys are replaced by the restricted `DEPLOY_PUBKEYS`.
 - The old `caddy-stable.list` source makes way for the new one.
 - `/etc/caddy/Caddyfile` is overwritten with `files/Caddyfile.tmpl`.
+
+## The TV app (tv-app.yomi.watch)
+
+The same VPS can serve the Yomi TV app, the static build of
+[yomiwatch/yomi-tv](https://github.com/yomiwatch/yomi-tv), at `TV_APP_HOST`. It has its own
+everything, so neither site can deploy the other:
+
+- releases in `/var/www/yomi-tv`, installed by `yomi-tv-activate` (`deploy/tv-activate.sh`,
+  taken over from yomi-connect, where the TV app was served before)
+- the `deploy-tv` user, whose keys (`TV_DEPLOY_PUBKEYS`) can only run `yomi-tv-activate`
+- the signers in `/etc/yomi-web/tv-release-signers` (`TV_RELEASE_SIGNING_PUBKEYS`, namespace
+  `yomi-tv-release`)
+
+Releases come from yomi-tv's release workflow (a published release) or its
+`scripts/deploy-tv.sh`. To switch it on, fill in `TV_APP_HOST` and the two `TV_*` key lists in
+`vps.env` and re-run `deploy/remote-setup.sh`; the setup prints the DNS record and the settings
+of the yomi-tv repository. Leave `TV_APP_HOST` empty to switch it off again: the `deploy-tv` user
+loses its keys and sudo rule.
+
+Moving the TV app here from the Connect VPS (the domain stays, so no TV has to pair again):
+
+1. Run the setup with `TV_APP_HOST=tv-app.yomi.watch` and the keys of the Connect VPS's
+   `vps.env`.
+2. In yomi-tv (*Settings → Environments → production*), set `VPS_HOST` (variable) and
+   `VPS_KNOWN_HOSTS` (secret) to this VPS. `VPS_SSH_KEY` and `RELEASE_SIGNING_KEY` stay.
+3. Point the A/AAAA records of `tv-app.yomi.watch` at this VPS (lower the TTL a day before).
+   Caddy gets the certificate once the records point here.
+4. Deploy the current version: re-run the release workflow of the latest yomi-tv release, or
+   `scripts/deploy-tv.sh --host <this VPS> --build --version <tag>` from a checkout of that tag.
+   `yomi-tv-activate` checks the new release through Caddy, so this works only after step 3;
+   until then the TV app answers 404 here.
+5. On the Connect VPS, empty `TV_APP_HOST` in its `vps.env` and re-run its setup.
+
+Rollback of a TV release: `scripts/deploy-tv.sh --host <this VPS> --list` and `--switch`, or as
+the admin `sudo yomi-tv-activate --list` / `--switch <version>`. Releases from before the move
+stay on the Connect VPS.
 
 ## Releases and rollback
 
