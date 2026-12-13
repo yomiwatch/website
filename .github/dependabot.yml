@@ -1,0 +1,18 @@
+# Weekly update PRs for the pinned GitHub Actions (commit SHAs) and npm packages.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # The types follow the Node the site builds on (engines: >=24), not the newest.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
