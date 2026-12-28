@@ -16,3 +16,6 @@ updates:
       # The types follow the Node the site builds on (engines: >=24), not the newest.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # astro check does not support TypeScript 7 yet; take the major when Astro does.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
